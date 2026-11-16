@@ -594,11 +594,23 @@ ${SECTIONS.map((s, i) => {
 function pageSection(s) {
   const r = '../';
   const list = bySection(s.slug);
+  /* Подгруппы раздела: явные из data (s.groups), всё неперечисленное — в «Остальное» */
+  const groups = s.groups?.length ? (() => {
+    const taken = new Set(s.groups.flatMap(g => g.products));
+    for (const slug of taken) if (!list.some(p => p.slug === slug)) throw new Error(`Подгруппа ${s.slug}: нет продукта ${slug}`);
+    const named = s.groups.map(g => ({ slug: g.slug, title: g.title, items: g.products.map(slug => list.find(p => p.slug === slug)) }));
+    const rest = list.filter(p => !taken.has(p.slug));
+    return rest.length ? [...named, { slug: 'ostalnoe', title: s.restTitle || 'Остальное', items: rest }] : named;
+  })() : null;
+  const sub = groups ? `
+              <ul class="catnav__sub">
+${groups.map(g => `                <li><a class="catnav__sublink" href="#${g.slug}"><span>${esc(g.title)}</span><small class="mono">${g.items.length}</small></a></li>`).join('\n')}
+              </ul>` : '';
   const nav = `<aside class="catalog__side">
         <nav class="catnav" aria-label="Разделы ПО">
           <p class="catnav__title mono">Разделы</p>
           <ul>
-${SECTIONS.map(x => `            <li><a class="catnav__link${x.slug === s.slug ? ' is-current' : ''}" href="${secUrl(r, x.slug)}"${x.slug === s.slug ? ' aria-current="page"' : ''}><svg class="catnav__ic" aria-hidden="true"><use href="#${x.icon}"/></svg><span>${esc(x.title)}</span><small class="mono">${bySection(x.slug).length}</small></a></li>`).join('\n')}
+${SECTIONS.map(x => `            <li><a class="catnav__link${x.slug === s.slug ? ' is-current' : ''}" href="${secUrl(r, x.slug)}"${x.slug === s.slug ? ' aria-current="page"' : ''}><svg class="catnav__ic" aria-hidden="true"><use href="#${x.icon}"/></svg><span>${esc(x.title)}</span><small class="mono">${bySection(x.slug).length}</small></a>${x.slug === s.slug ? sub : ''}</li>`).join('\n')}
             <li><a class="catnav__link catnav__link--all" href="${r}software/index.html"><span>Всё ПО</span>${ARROW}</a></li>
           </ul>
         </nav>
@@ -614,7 +626,14 @@ ${SECTIONS.map(x => `            <li><a class="catnav__link${x.slug === s.slug ?
   <div class="container catalog__grid">
       ${nav}
       <div class="catalog__list">
-${list.map(p => '        ' + prodCard(r, p, { headingLevel: 2 })).join('\n')}
+${groups ? groups.map((g, i) => `        <section class="catgroup" id="${g.slug}" aria-labelledby="${g.slug}-t">
+          <div class="catgroup__head">
+            <span class="catgroup__num mono">${String(i + 1).padStart(2, '0')}</span>
+            <h2 class="catgroup__title" id="${g.slug}-t">${esc(g.title)}</h2>
+            <span class="catgroup__count mono">${prods(g.items.length)}</span>
+          </div>
+${g.items.map(p => '          ' + prodCard(r, p, { headingLevel: 3 })).join('\n')}
+        </section>`).join('\n\n') : list.map(p => '        ' + prodCard(r, p, { headingLevel: 2 })).join('\n')}
       </div>
   </div>
 </section>`;

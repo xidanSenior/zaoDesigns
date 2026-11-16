@@ -712,6 +712,29 @@ html:not(.js) .copy { display: none; }
 .catnav__link.is-current .catnav__ic { stroke: var(--accent); }
 .catnav__link--all { margin-top: 8px; color: var(--text); }
 .catnav__link--all svg { width: 18px; height: 18px; }
+.catnav__sub { display: grid; gap: 0; margin: 2px 0 6px 44px; border-left: 0 !important; }
+.catnav__sublink {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 0;
+  font-size: 13.5px; font-weight: 600; color: var(--text-muted);
+  transition: color var(--t-ui) ease;
+}
+.catnav__sublink span { flex: 1; }
+.catnav__sublink small { font-size: 11.5px; }
+.catnav__sublink::before { content: ""; width: 10px; height: 1px; background: currentColor; flex: none; transition: width var(--t-ui) ease, background-color var(--t-ui) ease; }
+.catnav__sublink:hover { color: var(--text); }
+.catnav__sublink:hover::before { width: 16px; background: var(--accent); }
+
+/* Подгруппы внутри раздела каталога */
+.catgroup { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: var(--gap); scroll-margin-top: 96px; }
+.catgroup + .catgroup { margin-top: 40px; }
+.catgroup__head {
+  grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--line); position: relative;
+}
+.catgroup__head::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 48px; height: 2px; background: var(--accent); }
+.catgroup__num { font-size: 12px; color: var(--accent); letter-spacing: .04em; }
+.catgroup__title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+.catgroup__count { margin-left: auto; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 
 /* Карточка товара в списке */
 .prod {
@@ -1351,6 +1374,85 @@ html:not(.js) .nfilter { display: none; } /* без JS фильтр не раб�
 .gallery__item--empty { cursor: default; }
 .gallery__item--empty .gallery__cap a { color: var(--text); border-bottom: 1px solid var(--blueprint-soft); }
 .gallery__item--empty .gallery__cap a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* =========================================================
+   Вертикальное меню разделов (главная). Чертёжная линейка справа:
+   риски — разделы, красная метка — текущий; при наведении или фокусе
+   выезжают подписи на светлой панели. Логика — js/site.js
+   ========================================================= */
+.secnav {
+  --tick-h: 32px;
+  position: fixed; right: 16px; top: 50%; z-index: 40; /* top в целых px выставляет JS: риски не размываются */
+  pointer-events: none; /* ловят только риски, пока подписи скрыты */
+  opacity: 0; transition: opacity 400ms var(--ease);
+}
+.secnav.is-ready { opacity: 1; }
+.secnav__list { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; }
+/* Мелкие деления линейки между рисками */
+.secnav__list::before {
+  content: ""; position: absolute; right: 0; top: calc(var(--tick-h) / 2); bottom: calc(var(--tick-h) / 2);
+  width: 6px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--blueprint-soft) 0 1px, transparent 1px calc(var(--tick-h) / 4));
+}
+/* Светлая панель под подписями */
+.secnav::before {
+  content: ""; position: absolute; inset: -10px -10px -10px -18px;
+  background: rgba(255, 255, 255, .88);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  opacity: 0; transform: scale(.97); transform-origin: 100% 50%;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 200ms var(--ease);
+}
+.secnav__link {
+  display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+  height: var(--tick-h);
+  color: var(--text-muted); text-decoration: none;
+  border-radius: var(--r-sm);
+  pointer-events: none;
+}
+.secnav__label {
+  font-size: 14px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap;
+  opacity: 0; transform: translateX(8px);
+  transition: opacity 120ms ease-out, transform 160ms var(--ease), color var(--t-ui) ease;
+}
+.secnav__tick { position: relative; flex: none; width: 24px; height: var(--tick-h); pointer-events: auto; cursor: pointer; }
+.secnav__tick::before {
+  content: ""; position: absolute; right: 0; top: calc(var(--tick-h) / 2 - 1px);
+  width: 12px; height: 2px; border-radius: 1px;
+  background: var(--blueprint);
+  transform-origin: 100% 50%;
+  transition: transform 200ms var(--ease), background-color var(--t-ui) ease;
+}
+.secnav__marker {
+  position: absolute; right: 0; top: calc(var(--tick-h) / 2 - 1px); z-index: 2; /* над делениями линейки в .secnav__list */
+  width: 24px; height: 2px; border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.secnav.is-ready .secnav__marker { transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1); }
+
+/* Открытое состояние: наведение на линейку или фокус с клавиатуры */
+.secnav:hover::before, .secnav:focus-within::before { opacity: 1; transform: none; pointer-events: auto; }
+.secnav:hover .secnav__link, .secnav:focus-within .secnav__link { pointer-events: auto; }
+.secnav:hover .secnav__label, .secnav:focus-within .secnav__label {
+  opacity: 1; transform: none;
+  transition-delay: calc(var(--i, 0) * 22ms);
+}
+.secnav__link:hover, .secnav__link.is-active { color: var(--text); }
+.secnav__link:hover .secnav__tick::before { transform: scaleX(1.5); background: var(--text); }
+.secnav__link.is-active .secnav__tick::before { background: transparent; } /* под меткой */
+.secnav__link:active .secnav__label { transform: scale(.98); transition-delay: 0s; }
+.secnav__link:focus-visible { outline: none; }
+.secnav__link:focus-visible .secnav__label { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+/* Узкие экраны: поля меньше линейки, навигация — через шапку */
+@media (max-width: 1279px) { .secnav { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .secnav__label { transform: none !important; }
+  .secnav.is-ready .secnav__marker { transition-duration: 0ms; }
+}
 
 /* =========================================================
    Кнопка «Наверх» (создаёт JS, появляется после ~1 экрана прокрутки)

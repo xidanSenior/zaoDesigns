@@ -88,6 +88,45 @@
   };
 
   /* =========================================================
+     Вертикальное меню разделов (.secnav): активный — раздел, чей верх
+     прошёл линию на 40% высоты экрана; в конце страницы — последний.
+     Метка ездит к активной риске, переход по клику — общий якорный
+     обработчик в motion.js (Lenis)
+     ========================================================= */
+  const secnav = $('.secnav');
+  let spy = () => {};
+  if (secnav) {
+    const links = $$('.secnav__link', secnav);
+    const secs = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const marker = $('.secnav__marker', secnav);
+    let cur = -1;
+    links.forEach((a, k) => a.style.setProperty('--i', k)); // каскад подписей
+    const place = () => {
+      // центр по вертикали в целых px: при translateY(-50%) на нечётной высоте окна риски и метка размываются по-разному
+      secnav.style.top = `${Math.round((window.innerHeight - secnav.offsetHeight) / 2)}px`;
+      const tick = cur >= 0 && $('.secnav__tick', links[cur]);
+      if (tick) marker.style.transform = `translateY(${tick.offsetTop}px)`; // offsetParent риски — сам .secnav
+    };
+    spy = () => {
+      const line = window.innerHeight * 0.4;
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let i = 0;
+      if (end) i = secs.length - 1;
+      else secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top <= line) i = k; });
+      if (i === cur) return;
+      cur = i;
+      links.forEach((a, k) => {
+        a.classList.toggle('is-active', k === i);
+        if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
+      place();
+    };
+    window.addEventListener('resize', place);
+    // первая расстановка без проезда метки сверху
+    requestAnimationFrame(() => requestAnimationFrame(() => secnav.classList.add('is-ready')));
+  }
+
+  /* =========================================================
      Шапка: сжатие и прогресс чтения
      ========================================================= */
   const header = $('#header');
@@ -99,6 +138,7 @@
     const c = y > 40;
     if (c !== compact) { compact = c; header.classList.toggle('is-compact', c); }
     toggleToTop(y);
+    spy();
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const p = max > 0 ? clamp(y / max, 0, 1) : 0;
     if (Math.abs(p - lastP) > 0.0005) { lastP = p; progress.style.transform = `scaleX(${p})`; }

@@ -11,7 +11,15 @@
       "slug": "avtomatizatsiya-azs",
       "title": "Автоматизация АЗС",
       "h1": "Программное обеспечение для автоматизации АЗС",
-      "icon": "s-azs"
+      "icon": "s-azs",
+      "groups": [
+        {
+          "slug": "prikladnoe-po",
+          "title": "Прикладное ПО",
+          "products": ["snk-kso", "snk-virtualnyy-terminal"]
+        }
+      ],
+      "restTitle": "Остальное"
     },
     {
       "slug": "tsentralizorovannoe-upravlenie-setyu",

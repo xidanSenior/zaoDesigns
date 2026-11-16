@@ -19,7 +19,7 @@
    3. В страницах: одна ссылка на стили, ?v=<хеш> у своих css/js (сброс
       кеша после выкладки), превью соседних сайтов на github.io заменены
       их боевыми доменами, canonical и Open Graph.
-   4. Пишет robots.txt и sitemap.xml.
+   4. Пишет robots.txt, sitemap.xml и .htaccess (адреса без .html → .html).
    5. Проверяет, что все локальные ссылки ведут на существующие файлы
       внутри папки сайта и не осталось ссылок на превью.
    ========================================================= */
@@ -153,6 +153,23 @@ function build(site) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
     + inSitemap.map(p => `  <url><loc>${urlOf(p)}</loc><lastmod>${today}</lastmod></url>\n`).join('')
     + `</urlset>\n`);
+
+  /* ---------- 4б. .htaccess: адреса без .html ---------- */
+  // Хостинг — Apache за nginx. /news совпадает с папкой news/, и Apache по умолчанию
+  // уводит на /news/ (403). Редирект, а не подмена: относительные ссылки страницы
+  // на /news/ сломались бы. Origin явно — иначе Apache за прокси шлёт на http://.
+  fs.writeFileSync(path.join(OUT, '.htaccess'), [
+    '# Собрано tools/build-prod.mjs — правки делать там',
+    'DirectorySlash Off',
+    'RewriteEngine On',
+    '# /news, /news/ → /news.html',
+    'RewriteCond %{DOCUMENT_ROOT}/$1.html -f',
+    `RewriteRule ^(.+?)/?$ ${cfg.origin}/$1.html [R=301,L]`,
+    '# /software → /software/ (папка с index.html)',
+    'RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f',
+    `RewriteRule ^(.+[^/])$ ${cfg.origin}/$1/ [R=301,L]`,
+    '',
+  ].join('\n'));
 
   /* ---------- 5. Проверка ---------- */
   const problems = [];
