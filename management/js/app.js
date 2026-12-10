@@ -46,6 +46,8 @@
     if (!shell || !sb) return;
     const KEY = 'snc-mgmt-sb';
     if (store.get(KEY) === 'min') shell.classList.add('is-collapsed');
+    // анимация сетки — только после того, как сохранённое состояние применено и отрисовано
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('sb-ready')));
 
     $$('[data-sb-collapse]').forEach(btn => {
       const sync = () => {
@@ -127,20 +129,10 @@
     b.remove();
   });
 
-  /* ---------- Глобальный поиск: переход к разделу из подсказок ---------- */
-  $$('[data-gsearch]').forEach(input => {
-    const go = () => {
-      const opt = $$(`#${input.getAttribute('list')} option`).find(o => o.value.toLowerCase() === input.value.trim().toLowerCase());
-      if (opt) window.location.href = opt.dataset.href;
-    };
-    input.addEventListener('change', go);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-  });
-
   /* ---------- Глобальный поиск: «/» или Ctrl+K ---------- */
   document.addEventListener('keydown', e => {
     const input = $('.gsearch__input');
-    if (!input) return;
+    if (!input || !input.offsetParent) return;
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
     if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) {
       e.preventDefault(); input.focus(); input.select();
@@ -149,27 +141,74 @@
 
   /* ---------- Всплывающие панели (меню, фильтры, уведомления, профиль) ----------
      <button data-pop="id" aria-expanded="false" aria-controls="id"> + <div class="pop" id="id">
-     Открыта только одна; закрытие по клику снаружи и Esc с возвратом фокуса. */
+     Открыта только одна; закрытие по клику снаружи и Esc с возвратом фокуса.
+     Внутри модалок и таблиц панель выносится в fixed-позиционирование по экрану,
+     чтобы не обрезаться границами контейнера и не вызывать лишних скроллов. */
   const Pop = (() => {
     let current = null;
+    const clearFixed = panel => {
+      if (!panel.classList.contains('pop--fixed')) return;
+      panel.classList.remove('pop--fixed');
+      panel.style.left = '';
+      panel.style.top = '';
+      panel.style.transformOrigin = '';
+      panel.style.minWidth = panel._savedMinW ?? '';
+      delete panel._savedMinW;
+    };
+    const placeFixed = (trigger, panel) => {
+      const r = trigger.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      if (!('_savedMinW' in panel)) panel._savedMinW = panel.style.minWidth;
+      if (panel.closest('.sel')) panel.style.minWidth = `${Math.round(r.width)}px`;
+      panel.style.left = '0px';
+      panel.style.top = '0px';
+      const w = Math.min(window.innerWidth - 16, panel.offsetWidth);
+      const h = panel.offsetHeight;
+      const rightAligned = panel.classList.contains('pop--right');
+      let left = rightAligned ? r.right - w : r.left;
+      left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+      const spaceBelow = window.innerHeight - r.bottom - 14;
+      const spaceAbove = r.top - 14;
+      const up = h > spaceBelow && spaceAbove > spaceBelow;
+      let top = up ? r.top - 6 - h : r.bottom + 6;
+      if (top < 8) top = 8;
+      if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
+      panel.style.left = `${Math.round(left)}px`;
+      panel.style.top = `${Math.round(top)}px`;
+      panel.style.transformOrigin = `${up ? 'bottom' : 'top'} ${rightAligned ? 'right' : 'left'}`;
+      // Компенсация на случай, если предок (например, <dialog> во время анимации) временно стал containing block
+      const pr = panel.getBoundingClientRect();
+      const dx = Math.round(left - pr.left), dy = Math.round(top - pr.top);
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+        panel.style.left = `${Math.round(left + dx)}px`;
+        panel.style.top = `${Math.round(top + dy)}px`;
+      }
+    };
     const close = (restore = true) => {
       if (!current) return;
       const { trigger, panel } = current;
       panel.classList.remove('is-open');
+      clearFixed(panel);
       trigger.setAttribute('aria-expanded', 'false');
       panel.dispatchEvent(new CustomEvent('pop:close'));
       if (restore) trigger.focus({ preventScroll: true });
       current = null;
     };
     const open = (trigger, panel, fromKeyboard = false) => {
-      if (current && current.panel === panel) return close();
+      if (current && current.panel === panel && panel.classList.contains('is-open')) return close();
       close(false);
       // с клавиатуры — без анимации: действие частое, задержка ощущается как торможение
       panel.classList.toggle('is-instant', fromKeyboard || REDUCED);
+      const needFixed = panel.id !== 'row-menu-pop' && panel.id !== 'rc-pop' && !panel.classList.contains('cell-pop') && !!panel.closest('dialog, .dt, .panel');
+      if (needFixed) panel.classList.add('pop--fixed');
       panel.classList.add('is-open');
       trigger.setAttribute('aria-expanded', 'true');
       current = { trigger, panel };
       panel.dispatchEvent(new CustomEvent('pop:open'));
+      if (needFixed) {
+        placeFixed(trigger, panel);
+        queueMicrotask(() => { if (current?.panel === panel) placeFixed(trigger, panel); });
+      }
       const first = panel.querySelector('[data-autofocus], [role="menuitem"], input, .opt[aria-selected="true"], .opt, button');
       if (first && (trigger.dataset.popFocus !== 'none')) requestAnimationFrame(() => first.focus({ preventScroll: true }));
     };
@@ -192,9 +231,150 @@
         : e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
       items[next].focus();
     });
+    window.addEventListener('scroll', e => {
+      if (!current) return;
+      const { trigger, panel } = current;
+      if (e.target === panel || (e.target instanceof Node && panel.contains(e.target))) return;
+      if (panel.id === 'row-menu-pop' || panel.classList.contains('pop--fixed')) {
+        const r = trigger.getBoundingClientRect();
+        const sc = trigger.closest('.dt__scroll, .dlg__body');
+        const sr = sc ? sc.getBoundingClientRect() : null;
+        const hiddenByScroll = sr && (r.bottom < sr.top || r.top > sr.bottom || r.right < sr.left || r.left > sr.right);
+        if (hiddenByScroll || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) { close(false); return; }
+        if (panel._reposition) panel._reposition();
+        else placeFixed(trigger, panel);
+      }
+    }, { capture: true, passive: true });
+    window.addEventListener('resize', () => {
+      if (!current) return;
+      if (current.panel._reposition) current.panel._reposition();
+      else if (current.panel.classList.contains('pop--fixed')) placeFixed(current.trigger, current.panel);
+    });
     return { open, close, get current() { return current; } };
   })();
   SNC.pop = Pop;
+
+  /* ---------- Глобальный поиск: подсказки разделов ----------
+     Нативный datalist не стилизуется, поэтому подсказки — кастомная панель .pop
+     из вариантов <option data-href>. Enter — переход к активной подсказке или
+     точному совпадению. */
+  (() => {
+    let seq = 0;
+    const GROUPS = [
+      { name: 'СНК-АЗС', test: 'azs/' },
+      { name: 'СНК-Офис', test: 'office/' },
+      { name: 'СНК-Личный кабинет', test: 'pa/' },
+      { name: 'Администрирование', test: 'admin/' },
+      { name: 'Общее', test: '' }, // всё вне разделов: главная, профиль, 404
+    ];
+    $$('[data-gsearch]').forEach(input => {
+      const src = document.getElementById(input.getAttribute('list'));
+      input.removeAttribute('list');
+      if (!src) return;
+      const data = $$('option', src).map(o => ({ v: o.value, href: o.dataset.href }));
+      const wrap = input.closest('.gsearch');
+      const pop = document.createElement('div');
+      pop.className = 'pop gsearch__pop';
+      pop.id = `gsearch-pop-${++seq}`;
+      const list = document.createElement('div');
+      list.className = 'opts';
+      list.setAttribute('role', 'listbox');
+      list.tabIndex = -1;
+      pop.append(list);
+      wrap.append(pop);
+      input.setAttribute('data-pop', pop.id);
+      input.setAttribute('aria-controls', pop.id);
+      input.setAttribute('data-pop-focus', 'none'); // фокус остаётся в поле
+      input.addEventListener('mousedown', e => e.stopPropagation()); // клик по полю не закрывает панель
+      input.addEventListener('click', e => e.stopPropagation());
+      // Pop.close() возвращает фокус в поле → focus снова открыл бы панель; гасим этот показ
+      let reopenGuard = false;
+      pop.addEventListener('pop:close', () => { reopenGuard = true; setTimeout(() => { reopenGuard = false; }, 0); });
+
+      const items = () => $$('.opt', list);
+      const active = () => $('.opt.is-active', list);
+      const setActive = el => { items().forEach(x => x.classList.toggle('is-active', x === el)); el?.scrollIntoView({ block: 'nearest' }); };
+      const render = () => {
+        const q = input.value.trim().toLowerCase();
+        // показываем все совпадения по группам без лимита — список скроллится;
+        // группировка по GROUPS, чтобы порядок разделов был как в сайдбаре
+        const matched = data.filter(d => !q || d.v.toLowerCase().includes(q));
+        const hits = [];
+        for (const g of GROUPS) hits.push(...matched.filter(d => (GROUPS.find(x => d.href.includes(x.test)) || g) === g));
+        list.innerHTML = '';
+        let lastGroup = null;
+        hits.forEach(d => {
+          const g = GROUPS.find(x => d.href.includes(x.test))?.name || GROUPS[GROUPS.length - 1].name;
+          if (g !== lastGroup) {
+            const h = document.createElement('div');
+            h.className = 'opts__group';
+            h.setAttribute('aria-hidden', 'true');
+            h.textContent = g;
+            list.append(h);
+            lastGroup = g;
+          }
+          const el = document.createElement('div');
+          el.className = 'opt';
+          el.setAttribute('role', 'option');
+          el.dataset.href = d.href;
+          const t = document.createElement('span');
+          t.className = 'opt__text';
+          const i = q ? d.v.toLowerCase().indexOf(q) : -1;
+          if (i >= 0) {
+            t.append(d.v.slice(0, i));
+            const m = document.createElement('mark'); m.textContent = d.v.slice(i, i + q.length); t.append(m);
+            t.append(d.v.slice(i + q.length));
+          } else t.textContent = d.v;
+          el.append(t);
+          el.addEventListener('click', () => { window.location.href = d.href; });
+          list.append(el);
+        });
+        if (!hits.length) { const e = document.createElement('div'); e.className = 'opts__empty'; e.textContent = 'Ничего не найдено'; list.append(e); }
+      };
+      const show = () => { if (reopenGuard) return; render(); if (SNC.pop.current?.panel !== pop) SNC.pop.open(input, pop); };
+      input.addEventListener('focus', show);
+      input.addEventListener('input', show);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (SNC.pop.current?.panel !== pop) show(); setActive(items()[0]); list.focus(); }
+        else if (e.key === 'Enter') {
+          e.preventDefault();
+          const a = active();
+          const q = input.value.trim().toLowerCase();
+          const href = a?.dataset.href || data.find(d => d.v.toLowerCase() === q)?.href;
+          if (href) window.location.href = href;
+        }
+      });
+      list.addEventListener('keydown', e => {
+        const v = items();
+        const i = v.indexOf(active());
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(v[Math.min(v.length - 1, i + 1)]); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (i <= 0) input.focus(); else setActive(v[i - 1]); }
+        else if (e.key === 'Enter') { e.preventDefault(); active()?.click(); }
+        else if (e.key === 'Home') { e.preventDefault(); setActive(v[0]); }
+        else if (e.key === 'End') { e.preventDefault(); setActive(v[v.length - 1]); }
+      });
+    });
+  })();
+
+  /* ---------- Высота таблиц ----------
+     --dt-max-h из вёрстки — фиксированная константа, а фактическое начало таблицы
+     зависит от шапки страницы, поэтому страница всегда скроллилась. Пересчитываем
+     от реальной позиции; data-fill растягивает контейнер и на коротких таблицах. */
+  const fitDt = () => $$('.dt__scroll').forEach(el => {
+    // Таблицы внутри модалок и скрытых вкладок сохраняют собственное --dt-max-h
+    if (el.closest('dialog') || !el.offsetParent) return;
+    if (!getComputedStyle(el).getPropertyValue('--dt-max-h').trim()) return;
+    // целимся в нижнюю границу секции .dt (внутри бывают тулбар/пагинация, рамки)
+    const sec = el.closest('.dt') || el;
+    const sb = sec.getBoundingClientRect();
+    const extra = sb.height - el.getBoundingClientRect().height;
+    const h = Math.max(240, window.innerHeight - 48 - Math.round(sb.top + window.scrollY) - Math.round(extra));
+    el.style.setProperty('--dt-max-h', `${h}px`);
+    if (el.hasAttribute('data-fill')) el.style.minHeight = `${h}px`;
+  });
+  fitDt();
+  addEventListener('resize', fitDt);
+  addEventListener('load', fitDt);
 
   /* ---------- Select и multiselect ----------
      <div class="sel" data-select [data-multi] [data-placeholder]>
@@ -290,6 +470,111 @@
     render();
   }
   $$('[data-select]').forEach(initSelect);
+
+  /* ---------- Нативные <select class="in"> в виде компонента .sel ----------
+     Список <option> системными стилями не управляется, поэтому селект заменяется
+     на .sel--native: кнопка + список .opt. Оригинальный select остаётся в DOM
+     (скрыт), значения и события change идут через него — код страниц не меняется.
+     Список пересобирается при каждом открытии — динамические подстановки опций
+     (например, «Куда» в действиях) подхватываются. */
+  (() => {
+    let seq = 0;
+    const upgrade = sel => {
+      if (sel.dataset.natsel) return;
+      sel.dataset.natsel = '1';
+      const wrap = document.createElement('div');
+      // ширина из inline-стиля (width/max-width) переносится на обёртку, высота — нет:
+      // у всех селектов единая высота
+      if (sel.style.width) wrap.style.width = sel.style.width;
+      if (sel.style.maxWidth) wrap.style.maxWidth = sel.style.maxWidth;
+      wrap.className = 'sel sel--native';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sel__btn';
+      btn.setAttribute('aria-haspopup', 'listbox');
+      btn.innerHTML = '<span class="sel__value"></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg>';
+      const pop = document.createElement('div');
+      pop.className = 'pop';
+      pop.id = `natsel-${++seq}`;
+      const list = document.createElement('div');
+      list.className = 'opts';
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', sel.getAttribute('aria-label') || 'Варианты');
+      list.tabIndex = -1;
+      pop.append(list);
+      wrap.append(btn, pop);
+      btn.setAttribute('data-pop', pop.id);
+      btn.setAttribute('aria-controls', pop.id);
+      sel.before(wrap);
+
+      const valueEl = $('.sel__value', btn);
+      const items = () => $$('.opt', list);
+      const active = () => $('.opt.is-active', list);
+      const setActive = d => {
+        items().forEach(x => x.classList.toggle('is-active', x === d));
+        d?.scrollIntoView({ block: 'nearest' });
+      };
+      const render = () => {
+        const o = sel.selectedOptions[0];
+        const text = o ? o.textContent.trim() : 'Выберите';
+        valueEl.textContent = text;
+        valueEl.classList.toggle('is-placeholder', !o || o.value === '');
+        btn.title = text;
+        btn.disabled = sel.disabled;
+      };
+      const rebuild = () => {
+        list.innerHTML = '';
+        $$('option', sel).forEach(o => {
+          const d = document.createElement('div');
+          d.className = 'opt';
+          d.setAttribute('role', 'option');
+          d.dataset.value = o.value;
+          const t = document.createElement('span');
+          t.className = 'opt__text';
+          t.textContent = o.textContent.trim();
+          d.append(t);
+          if (o.disabled) d.setAttribute('aria-disabled', 'true');
+          d.addEventListener('click', () => {
+            if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+            render();
+            Pop.close();
+          });
+          list.append(d);
+        });
+        items().forEach(d => d.setAttribute('aria-selected', String(d.dataset.value === sel.value)));
+        render();
+      };
+      btn.addEventListener('click', rebuild);
+      pop.addEventListener('pop:open', () => {
+        items().forEach(d => d.setAttribute('aria-selected', String(d.dataset.value === sel.value)));
+        setActive(items().find(d => d.dataset.value === sel.value) || items()[0]);
+        requestAnimationFrame(() => list.focus());
+      });
+      list.addEventListener('keydown', e => {
+        const v = items().filter(x => x.getAttribute('aria-disabled') !== 'true');
+        const i = v.indexOf(active());
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(v[Math.min(v.length - 1, i + 1)]); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(v[Math.max(0, i - 1)]); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (v[i]) v[i].click(); }
+        else if (e.key === 'Home') { e.preventDefault(); setActive(v[0]); }
+        else if (e.key === 'End') { e.preventDefault(); setActive(v[v.length - 1]); }
+        else if (e.key === 'Escape') { Pop.close(); }
+      });
+      btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); btn.click(); } });
+      new MutationObserver(() => render()).observe(sel, { childList: true });
+      render();
+    };
+    $$('select.in').forEach(upgrade);
+    // селекты, дорисовываемые из JS после загрузки (таблицы, модалки), тоже превращаются в .sel
+    new MutationObserver(muts => {
+      for (const m of muts) for (const n of m.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.matches('select.in')) upgrade(n);
+        else $$('select.in', n).forEach(upgrade);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    SNC.upgradeSelects = root => $$('select.in', root).forEach(upgrade);
+  })();
 
   /* ---------- Переключатель организации (верхняя панель) ---------- */
   (() => {
@@ -466,9 +751,9 @@
         const p = document.getElementById(x.getAttribute('aria-controls'));
         if (p) p.hidden = !on;
       });
-      place(t);
       if (focus) t.focus();
       list.dispatchEvent(new CustomEvent('tabs:change', { detail: { tab: t } }));
+      place(t);
     };
     tabs.forEach(t => t.addEventListener('click', () => select(t)));
     list.addEventListener('keydown', e => {
@@ -481,8 +766,10 @@
     });
     const cur = tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0];
     select(cur);
-    requestAnimationFrame(() => place(cur, true));
-    new ResizeObserver(() => place(tabs.find(t => t.getAttribute('aria-selected') === 'true') || cur, true)).observe(list);
+    const sync = () => place(tabs.find(t => t.getAttribute('aria-selected') === 'true') || cur, true);
+    requestAnimationFrame(sync);
+    document.fonts?.ready?.then(sync);
+    new ResizeObserver(sync).observe(list);
   }
   $$('.tabs[role="tablist"]').forEach(initTabs);
   SNC.initTabs = initTabs;
@@ -492,6 +779,9 @@
        .dt__bar: [data-dt-search] input, [data-dt-density] .seg, [data-dt-cols] меню колонок
        .dt__bulk [data-dt-count]; table.table; .pager (строится здесь при data-page-size) */
   function initTable(dt) {
+    if (!dt) return;
+    // Повторный вызов (например, после подгрузки строк в tbody) — только перерисовать, не дублируя .th-sort и слушатели
+    if (dt.snc) { dt.snc.paint(); return; }
     const table = $('table', dt);
     const tbody = table.tBodies[0];
     const scroll = $('.dt__scroll', dt);
@@ -642,17 +932,32 @@
      с detail { action, row }. Одна панель на страницу, позиционируется у кнопки. */
   (() => {
     let panel = null, row = null;
+    const placeRowMenu = (btn, p) => {
+      const r = btn.getBoundingClientRect();
+      const w = p.offsetWidth, h = p.offsetHeight;
+      const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+      const spaceBelow = window.innerHeight - r.bottom - 14;
+      const spaceAbove = r.top - 14;
+      const up = h > spaceBelow && spaceAbove > spaceBelow;
+      let top = up ? r.top - 6 - h : r.bottom + 6;
+      if (top < 8) top = 8;
+      if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
+      p.style.left = `${Math.round(left)}px`;
+      p.style.top = `${Math.round(top)}px`;
+      p.style.transformOrigin = up ? 'bottom right' : 'top right';
+    };
     document.addEventListener('click', e => {
       const btn = e.target.closest('[data-row-menu]');
       if (btn) {
         const dt = btn.closest('.dt');
-        const tpl = $('template[data-row-menu-tpl]', dt);
+        const name = btn.getAttribute('data-row-menu');
+        const tpl = name ? $(`template[data-row-menu-tpl="${name}"]`, dt) : $('template[data-row-menu-tpl]', dt);
         if (!tpl) return;
         e.preventDefault(); e.stopPropagation();
         if (!panel) {
           panel = document.createElement('div');
-          panel.className = 'pop'; panel.id = 'row-menu-pop';
-          panel.style.cssText = 'position:fixed;min-width:230px;left:0;top:0';
+          panel.className = 'pop pop--right'; panel.id = 'row-menu-pop';
+          panel.style.cssText = 'position:fixed;z-index:110;min-width:230px;left:0;top:0;right:auto;bottom:auto';
           document.body.append(panel);
           panel.addEventListener('click', ev => {
             const it = ev.target.closest('[data-action]');
@@ -661,19 +966,22 @@
             row.closest('.dt').dispatchEvent(new CustomEvent('rowmenu', { detail: { action: it.dataset.action, row } }));
           });
         }
+        const host = btn.closest('dialog[open]') || document.body;
+        if (panel.parentElement !== host) host.append(panel);
+        const sameOpen = Pop.current?.panel === panel && Pop.current?.trigger === btn && panel.classList.contains('is-open');
+        if (sameOpen) { Pop.close(); return; }
         panel.innerHTML = '';
         panel.append(tpl.content.cloneNode(true));
         row = btn.closest('tr');
         btn.setAttribute('aria-controls', panel.id);
         btn.setAttribute('aria-haspopup', 'menu');
-        const r = btn.getBoundingClientRect();
-        panel.classList.add('pop--right');
-        panel.style.left = `${Math.max(8, r.right - 230)}px`;
-        const up = r.bottom + 260 > window.innerHeight;
-        panel.style.top = up ? `${r.top - 6}px` : `${r.bottom + 6}px`;
-        panel.style.transform = up ? 'translateY(-100%)' : '';
-        panel.style.transformOrigin = up ? 'bottom right' : 'top right';
         Pop.open(btn, panel, e.detail === 0);
+        if (Pop.current?.panel === panel) {
+          panel._reposition = () => placeRowMenu(btn, panel);
+          placeRowMenu(btn, panel);
+          // Пересчёт после того, как страничные capture-обработчики скроют лишние пункты
+          queueMicrotask(() => { if (Pop.current?.panel === panel) placeRowMenu(btn, panel); });
+        }
       }
     }, true);
   })();
@@ -757,9 +1065,28 @@
   /* ---------- Модалки и drawer на <dialog> ----------
      [data-dialog="id"] открывает; [data-close] закрывает; клик по подложке закрывает
      (кроме data-static — например, форма с несохранёнными данными). */
+  const bindDialog = d => {
+    if (!d || d._sncBound) return;
+    d._sncBound = true;
+    let downOnBackdrop = false;
+    d.addEventListener('pointerdown', e => { downOnBackdrop = e.target === d; });
+    d.addEventListener('click', e => {
+      if (e.target !== d || !downOnBackdrop) { downOnBackdrop = false; return; } // клик строго по подложке (не после выделения текста)
+      downOnBackdrop = false;
+      if (d.hasAttribute('data-static')) { if (!REDUCED) { d.classList.remove('is-shake'); void d.offsetWidth; d.classList.add('is-shake'); } return; }
+      closeDialog(d);
+    });
+    d.addEventListener('close', () => {
+      if (Pop.current && d.contains(Pop.current.panel)) Pop.close(false);
+      if (!$$('dialog[open]').length) document.documentElement.style.overflow = '';
+      d._opener?.focus?.({ preventScroll: true });
+    });
+  };
   const openDialog = (id, opener) => {
     const d = document.getElementById(id);
     if (!d || d.open) return;
+    bindDialog(d);
+    if (Pop.current) Pop.close(false);
     d._opener = opener || document.activeElement;
     d.showModal();
     document.documentElement.style.overflow = 'hidden';
@@ -775,17 +1102,7 @@
     const c = e.target.closest('[data-close]');
     if (c) { closeDialog(c.closest('dialog')); return; }
   });
-  $$('dialog.dlg, dialog.drawer').forEach(d => {
-    d.addEventListener('click', e => {
-      if (e.target !== d) return; // клик по подложке
-      if (d.hasAttribute('data-static')) { if (!REDUCED) { d.classList.remove('is-shake'); void d.offsetWidth; d.classList.add('is-shake'); } return; }
-      closeDialog(d);
-    });
-    d.addEventListener('close', () => {
-      if (!$$('dialog[open]').length) document.documentElement.style.overflow = '';
-      d._opener?.focus?.({ preventScroll: true });
-    });
-  });
+  $$('dialog.dlg, dialog.drawer').forEach(bindDialog);
   SNC.dialog = { open: openDialog, close: id => closeDialog(document.getElementById(id)) };
 
   /* ---------- Подтверждение с последствиями ----------
@@ -804,10 +1121,8 @@
   </form>
 </dialog>`);
       d = document.getElementById('dlg-ask');
-      d.addEventListener('click', e => { if (e.target === d) closeDialog(d); });
+      bindDialog(d);
       d.addEventListener('close', () => {
-        if (!$$('dialog[open]').length) document.documentElement.style.overflow = '';
-        d._opener?.focus?.({ preventScroll: true });
         d._resolve?.(d.returnValue === 'ok'); d._resolve = null;
       });
     }
@@ -882,14 +1197,16 @@
   /* ---------- Живой регион для скринридера ---------- */
   (() => {
     const r = document.createElement('div');
+    // fixed: absolute в конце body раздвигал документ на 1px и давал постоянный скролл страницы
     r.className = 'sr-only'; r.setAttribute('aria-live', 'polite');
+    r.style.position = 'fixed';
     document.body.append(r);
     SNC.announce = msg => { r.textContent = ''; setTimeout(() => { r.textContent = msg; }, 60); };
   })();
 
   /* ---------- Подсказки ----------
      [data-tip="текст"] — задержка 500 мс у первой, мгновенно у соседних в течение 400 мс.
-     В свёрнутом сайдбаре подсказки берутся из data-tip-collapsed. */
+     В свёрнутом сайдбаре подсказки берутся из data-tip-collapsed и показываются без задержки. */
   (() => {
     const tip = document.createElement('div');
     tip.className = 'tip'; tip.id = 'snc-tip'; tip.setAttribute('aria-hidden', 'true'); // роль tooltip — только пока подсказка видна
@@ -898,12 +1215,11 @@
     // подпись пункта меню, обрезанная многоточием, тоже показывается целиком
     const clipped = el => { const l = el.querySelector('.sb__label'); return !!l && l.scrollWidth > l.clientWidth; };
     const text = el => el.dataset.tip || (el.dataset.tipCollapsed && ((el.closest('.app-shell.is-collapsed') && window.innerWidth > 1023) || clipped(el)) ? el.dataset.tipCollapsed : '');
-    const show = el => {
+    const show = (el, instant) => {
       const t = text(el); if (!t) return;
       owner = el;
       tip.textContent = t;
-      const warm = Date.now() < warmUntil;
-      tip.classList.toggle('is-instant', warm || REDUCED);
+      tip.classList.toggle('is-instant', instant || Date.now() < warmUntil || REDUCED);
       const r = el.getBoundingClientRect();
       tip.style.left = '0px'; tip.style.top = '0px';
       tip.classList.add('is-visible'); tip.setAttribute('role', 'tooltip'); tip.removeAttribute('aria-hidden');
@@ -925,7 +1241,10 @@
       const el = e.target.closest?.('[data-tip], [data-tip-collapsed]');
       if (!el || el === owner) return;
       clearTimeout(timer);
-      if (Date.now() < warmUntil || e.type === 'focusin') show(el);
+      // в свёрнутом сайдбаре подсказка всегда мгновенная — там подписей нет
+      const instant = e.type === 'focusin' ||
+        !!(el.closest('.sb') && el.closest('.app-shell.is-collapsed') && window.innerWidth > 1023);
+      if (Date.now() < warmUntil || instant) show(el, true);
       else timer = setTimeout(() => show(el), 500);
     };
     document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') enter(e); });
@@ -1044,7 +1363,8 @@
     const fields = $$('input, textarea, select', scope).filter(el => el.closest('.fld') && !el.disabled);
     const bad = fields.filter(el => !check(el));
     if (bad.length) {
-      bad[0].focus();
+      const target = bad[0].dataset?.natsel ? bad[0].previousElementSibling?.querySelector('.sel__btn') || bad[0] : bad[0];
+      target.focus();
       if (!REDUCED) { const f = bad[0].closest('.fld'); f.classList.remove('is-shake'); void f.offsetWidth; f.classList.add('is-shake'); }
     }
     return !bad.length;
@@ -1052,6 +1372,7 @@
   SNC.validate = validate;
   document.addEventListener('focusout', e => { const el = e.target; if (el.matches?.('.fld input, .fld textarea') && (el.value || el.dataset.touched)) check(el); });
   document.addEventListener('input', e => { const el = e.target; el.dataset && (el.dataset.touched = '1'); if (el.closest?.('.fld.is-invalid')) check(el); });
+  document.addEventListener('change', e => { const el = e.target; if (el.matches?.('.fld select, .fld input[type="date"]') && el.closest?.('.fld.is-invalid')) check(el); });
 
   /* ---------- Несохранённые изменения ---------- */
   $$('form[data-dirty-watch]').forEach(form => {
@@ -1145,20 +1466,186 @@
     window.addEventListener('online', online);
     if (navigator.onLine === false) offline();
     const demo = new URLSearchParams(location.search).get('demo');
+    const SIM_KEY = 'snc-mgmt-sim';
+    const readSim = () => { try { return JSON.parse(sessionStorage.getItem(SIM_KEY) || '{}') || {}; } catch (e) { return {}; } };
+    const writeSim = patch => {
+      const next = Object.assign(readSim(), patch);
+      try { sessionStorage.setItem(SIM_KEY, JSON.stringify(next)); } catch (e) { /* игнор */ }
+      applySim(next);
+      return next;
+    };
+    const prefix = ($('.sb__brand')?.getAttribute('href') || 'dashboard.html').replace('dashboard.html', '');
+
+    // Универсальный диалог ознакомления с политикой (аналог DialogAboutPolicy.vue)
+    const openPolicyDialog = () => {
+      let dlg = $('#dlg-policy-notice');
+      if (!dlg) {
+        document.body.insertAdjacentHTML('beforeend', `<dialog class="dlg dlg--sm" id="dlg-policy-notice" aria-labelledby="dlg-pol-t">
+          <div class="dlg__inner">
+            <div class="dlg__head"><div><h2 class="dlg__title" id="dlg-pol-t">Обновление правовых документов</h2><p class="dlg__sub">Обязательное ознакомление при первом входе</p></div></div>
+            <div class="dlg__body" style="display:grid;gap:12px;font-size:14px">
+              <p style="margin:0">Продолжая работу в кабинете «Управление продуктами СНК», подтвердите ознакомление с действующими документами:</p>
+              <ul style="margin:0;padding-left:18px;display:grid;gap:6px">
+                <li><a href="${prefix}privacy.html" target="_blank">Политика конфиденциальности</a></li>
+                <li><a href="${prefix}cookies.html" target="_blank">Политика использования Cookies</a></li>
+                <li><a href="${prefix}agreement-newsletter.html" target="_blank">Согласие на получение рассылок</a></li>
+              </ul>
+            </div>
+            <div class="dlg__foot"><button class="btn btn--primary btn--sm" type="button" data-policy-ok>Ознакомлен(а)</button></div>
+          </div>
+        </dialog>`);
+        dlg = $('#dlg-policy-notice');
+        dlg.addEventListener('click', e => {
+          if (e.target.closest('[data-policy-ok]')) {
+            dlg.close();
+            SNC.toast({ type: 'ok', title: 'Ознакомление подтверждено' });
+          }
+        });
+      }
+      openDialog('dlg-policy-notice');
+    };
+
+    // Имитация фатальной ошибки инициализации /api/config (BootstrapError.vue)
+    const openBootstrapErr = () => {
+      let ov = $('#snc-bootstrap-err');
+      if (!ov) {
+        document.body.insertAdjacentHTML('beforeend', `<div id="snc-bootstrap-err" style="position:fixed;inset:0;z-index:9999;background:var(--bg,#F7F8FA);display:grid;place-items:center;padding:24px">
+          <div class="panel" style="max-width:480px;width:100%"><div class="panel__body" style="display:grid;gap:14px;text-align:center;padding:28px">
+            <div style="margin:0 auto;width:44px;height:44px;border-radius:50%;background:var(--accent-soft,#fee2e2);color:var(--accent,#D32F2F);display:grid;place-items:center">${ico('i-alert')}</div>
+            <h2 style="margin:0;font-size:18px">Не удалось загрузить конфигурацию кабинета</h2>
+            <p class="muted" style="margin:0;font-size:14px">Сервер <span class="mono">OPTIONS /api/config</span> не ответил вовремя. Проверьте доступность бэкенда или повторите попытку.</p>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+              <button class="btn btn--primary btn--sm" type="button" data-boot-retry>Повторить загрузку</button>
+              <button class="btn btn--ghost btn--sm" type="button" data-boot-close>Скрыть (демо)</button>
+            </div>
+          </div></div>
+        </div>`);
+        ov = $('#snc-bootstrap-err');
+        ov.addEventListener('click', e => {
+          if (e.target.closest('[data-boot-retry],[data-boot-close]')) {
+            ov.remove();
+            writeSim({ bootstrapErr: false });
+            SNC.toast({ type: 'ok', title: 'Конфигурация загружена' });
+          }
+        });
+      }
+    };
+
+    const applySim = st => {
+      banner('nats', st.natsDown ? `<div class="banner banner--err" role="alert">${ico('i-alert')}<div class="banner__text">Нет подключения к брокеру NATS (realtime недоступен)<small>Выпуск и загрузка версий, пересборка сайтов и прогресс команд временно заблокированы. Режим деградации NatsErrorMessage.</small></div><button class="btn btn--ghost btn--xs" type="button" data-sim-clear="natsDown">Сбросить</button></div>` : '');
+      banner('source', st.sourceDown ? `<div class="banner banner--warn" role="status">${ico('i-warn')}<div class="banner__text">Источник «Мобильные сервисы» временно недоступен (<span class="mono">503 · X-Source-Unavailable: mobile</span>)<small>Остальные разделы кабинета работают штатно. Повторите запрос позже.</small></div><button class="btn btn--ghost btn--xs" type="button" data-sim-clear="sourceDown">Сбросить</button></div>` : '');
+      banner('mail', st.mailOff ? `<div class="banner banner--warn" role="status">${ico('i-info')}<div class="banner__text">Почтовый сервер не настроен (<span class="mono">mailConfigured = false</span>)<small>Отправка писем активации, сброса пароля и email-рассылок временно отключена.</small></div><button class="btn btn--ghost btn--xs" type="button" data-sim-clear="mailOff">Сбросить</button></div>` : '');
+      banner('mixed', st.haspMixed ? `<div class="banner banner--err" role="alert">${ico('i-key')}<div class="banner__text">Обнаружены смешанные лицензии на Hasp-ключе (<span class="mono">422 · X-Hasp-Mixed</span>)<small>На одном ключе присутствуют лицензии разных организаций — операция заблокирована до разделения ключей.</small></div><button class="btn btn--ghost btn--xs" type="button" data-sim-clear="haspMixed">Закрыть</button></div>` : '');
+      banner('authentik', st.authentikWarn ? `<div class="banner banner--warn" role="status">${ico('i-warn')}<div class="banner__text">Статус пользователя обновлён не полностью (<span class="mono">X-Authentik: not-updated</span>)<small>Изменения сохранены в БД кабинета, но синхронизация с Authentik завершилась ошибкой. Проверьте учётную запись в Authentik.</small></div><button class="btn btn--ghost btn--xs" type="button" data-sim-clear="authentikWarn">Закрыть</button></div>` : '');
+      if (st.natsDown) setLive(false);
+      else if (navigator.onLine !== false && demo !== 'offline') setLive(true);
+      if (st.bootstrapErr) openBootstrapErr();
+      document.dispatchEvent(new CustomEvent('snc:sim', { detail: st }));
+    };
+
+    SNC.sim = {
+      get: readSim,
+      set: writeSim,
+      reset: () => { try { sessionStorage.removeItem(SIM_KEY); } catch (e) {} applySim({}); },
+      openPolicy: openPolicyDialog,
+      openBootstrapErr
+    };
+
     if (demo === 'offline') offline();
     if (demo === 'stale') banner('stale', `<div class="banner banner--warn" role="status">${ico('i-warn')}<div class="banner__text">Не удалось обновить данные<small>Показаны данные на 14:02. Они могут быть неактуальны — кабинет повторит попытку через минуту.</small></div><button class="btn btn--ghost btn--xs" type="button" data-live-retry>Повторить сейчас</button></div>`);
     if (demo === 'update') banner('update', `<div class="banner banner--info" role="status">${ico('i-update')}<div class="banner__text">Вышла новая версия кабинета<small>Обновите страницу, чтобы получить исправления. Несохранённые формы сохраните заранее.</small></div><button class="btn btn--outline btn--xs" type="button" data-live-reload>Обновить страницу</button></div>`);
+    if (demo === 'nats-down') writeSim({ natsDown: true });
+    if (demo === 'source-down') writeSim({ sourceDown: true });
+    if (demo === 'mail-off') writeSim({ mailOff: true });
+    if (demo === 'hasp-mixed') writeSim({ haspMixed: true });
+    if (demo === 'authentik-warn') writeSim({ authentikWarn: true });
+    if (demo === 'policy') openPolicyDialog();
+    if (demo === 'bootstrap-err') openBootstrapErr();
+    applySim(readSim());
+
     slot.addEventListener('click', e => {
       if (e.target.closest('[data-live-reload]')) location.href = location.pathname;
       if (e.target.closest('[data-live-retry]')) { banner('stale', ''); SNC.toast({ type: 'ok', title: 'Данные обновлены' }); }
+      const clr = e.target.closest('[data-sim-clear]');
+      if (clr) writeSim({ [clr.dataset.simClear]: false });
     });
+
+    // Универсальный предпросмотр PDF / печатного документа (аналог PDFDialog.vue)
+    SNC.pdfPreview = ({ title = 'Предпросмотр документа', sub = '', fileName = 'document.pdf', meta = [], rows = [], note = '' } = {}) => {
+      let dlg = $('#dlg-snc-pdf');
+      if (!dlg) {
+        document.body.insertAdjacentHTML('beforeend', `<dialog class="dlg dlg--lg" id="dlg-snc-pdf" aria-labelledby="dlg-pdf-t">
+          <div class="dlg__inner">
+            <div class="dlg__head">
+              <div><h2 class="dlg__title" id="dlg-pdf-t"></h2><p class="dlg__sub" id="dlg-pdf-sub"></p></div>
+              <button class="icon-btn" type="button" data-close aria-label="Закрыть">${ico('i-x')}</button>
+            </div>
+            <div class="dlg__body" style="background:var(--bg-soft,#F1F3F6);padding:20px;max-height:70vh;overflow:auto">
+              <div id="dlg-pdf-sheet" style="background:#fff;border:1px solid var(--line,#E2E6EC);border-radius:6px;padding:28px 32px;width:100%;max-width:740px;margin:0 auto;box-shadow:0 6px 20px rgba(15,23,42,.06);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0"></div>
+            </div>
+            <div class="dlg__foot">
+              <span class="mono muted" id="dlg-pdf-fn" style="margin-right:auto;font-size:12px"></span>
+              <button class="btn btn--outline btn--sm" type="button" data-pdf-print>${ico('i-report')}<span>Печать</span></button>
+              <button class="btn btn--primary btn--sm" type="button" data-pdf-dl>${ico('i-download')}<span>Скачать PDF</span></button>
+            </div>
+          </div>
+        </dialog>`);
+        dlg = $('#dlg-snc-pdf');
+        dlg.addEventListener('click', e => {
+          if (e.target.closest('[data-pdf-print]')) window.print();
+          if (e.target.closest('[data-pdf-dl]')) SNC.toast({ type: 'ok', title: 'Файл PDF сформирован', text: `${$('#dlg-pdf-fn').textContent} (FastReport blob).` });
+        });
+      }
+      const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      $('#dlg-pdf-t').textContent = title;
+      $('#dlg-pdf-sub').textContent = sub;
+      $('#dlg-pdf-fn').textContent = fileName;
+      $('#dlg-pdf-sheet').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;border-bottom:2px solid #D32F2F;padding-bottom:12px">
+          <div><b style="font-size:16px">${escH(title)}</b><div class="muted" style="font-size:12px;margin-top:2px">ООО «Сибнефтекарт» · FastReport PDF Preview</div></div>
+          <span class="st st--info">PDF · blob</span>
+        </div>
+        ${meta.length ? `<dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0">${meta.map(([k, v]) => `<div><dt class="muted" style="font-size:11px;text-transform:uppercase">${escH(k)}</dt><dd style="margin:2px 0 0;font-weight:500">${escH(v)}</dd></div>`).join('')}</dl>` : ''}
+        ${rows.length ? `<div class="dt__scroll"><table class="table" style="font-size:13px"><thead><tr>${rows[0].map(h => `<th>${escH(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${escH(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+        ${note ? `<p class="muted" style="margin:0;font-size:12px;border-top:1px solid var(--line,#E2E6EC);padding-top:10px">${escH(note)}</p>` : ''}
+      `;
+      SNC.dialog.open('dlg-snc-pdf');
+    };
+
+    // Универсальный просмотр истории ревизий комментария операции (OperationCommentRevisionsPopover.vue)
+    SNC.openCommentRevisions = ({ title = 'История правок комментария', sub = '', revisions = [] } = {}) => {
+      let dlg = $('#dlg-snc-cmt-rev');
+      if (!dlg) {
+        document.body.insertAdjacentHTML('beforeend', `<dialog class="dlg dlg--sm" id="dlg-snc-cmt-rev" aria-labelledby="dlg-rev-t">
+          <div class="dlg__inner">
+            <div class="dlg__head">
+              <div><h2 class="dlg__title" id="dlg-rev-t"></h2><p class="dlg__sub" id="dlg-rev-sub"></p></div>
+              <button class="icon-btn" type="button" data-close aria-label="Закрыть">${ico('i-x')}</button>
+            </div>
+            <div class="dlg__body" id="dlg-rev-body" style="display:grid;gap:10px;max-height:60vh;overflow:auto"></div>
+            <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close>Закрыть</button></div>
+          </div>
+        </dialog>`);
+        dlg = $('#dlg-snc-cmt-rev');
+      }
+      const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      $('#dlg-rev-t').textContent = title;
+      $('#dlg-rev-sub').textContent = sub;
+      $('#dlg-rev-body').innerHTML = revisions.length
+        ? revisions.map((r, i) => `<div style="border:1px solid var(--line,#E2E6EC);border-radius:8px;padding:10px 12px;display:grid;gap:4px">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span class="mono muted">${escH(r.date)}</span><b>${escH(r.user)}</b></div>
+            <div style="font-size:13px"><span class="muted">${escH(r.before || '—')}</span> → <b>${escH(r.after || '—')}</b></div>
+            ${i === 0 ? '<span class="st st--info" style="justify-self:start">Текущая версия</span>' : ''}
+          </div>`).join('')
+        : '<p class="muted" style="margin:0;font-size:13px">Комментарий не редактировался с момента создания операции.</p>';
+      SNC.dialog.open('dlg-snc-cmt-rev');
+    };
 
     // Поток уведомлений: новое событие раз в 35–60 с, пока вкладка открыта
     const list = $('#pop-notif .notif__list');
     const btn = $('[aria-controls="pop-notif"]');
     const D = window.SNC_DEMO;
     if (!list || !btn) return;
-    const prefix = ($('.sb__brand')?.getAttribute('href') || 'dashboard.html').replace('dashboard.html', '');
     const EVENTS = D ? [
       () => { const s = D.stations[Math.floor(Math.random() * D.stations.length)]; return [`${s.name} (${s.code}): смена закрыта, отчёт готов`, `${prefix}office/shift.html?to=${s.id}`]; },
       () => { const r = D.requests[Math.floor(Math.random() * 10)]; return [`Проблемная заявка № ${r.id + 40} на ${r.stationName}`, `${prefix}azs/requests.html?kind=problem`]; },

@@ -64,7 +64,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.7h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.5 13.5a5 5 0 0 1 5.5-1M5 10.3a9.5 9.5 0 0 1 4-2M12.5 7.6a9.5 9.5 0 0 1 6.5 2.7M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-file" viewBox="0 0 48 48"><path d="M13 5h15l9 9v29H13zM28 5v9h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 36V22M18.5 27.5 24 22l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 2.5h7.5l4.5 4.5v14.5h-12zM14 2.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v-7M9.25 13.75 12 11l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -109,6 +109,7 @@
           <button class="icon-btn login__eye" type="button" data-eye aria-controls="password" aria-pressed="false" aria-label="Показать пароль"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button>
         </div>
       </div>
+      <div class="login__forgot"><a href="forgot.html">Забыли пароль?</a></div>
 
       <button class="btn btn--primary btn--lg btn--submit login__submit" type="submit" data-state="idle">
         <span class="bstate bstate--idle">Войти</span>
@@ -120,14 +121,15 @@
       <!-- TODO: переход на единый вход (Authentik, config.oauth2.host). -->
       <a class="btn btn--outline btn--lg login__sso" href="dashboard.html"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><span>Единый вход Сибнефтекарт</span></a>
 
-      <p class="login__help">Нет учётной записи или забыли пароль? Доступ выдаёт администратор вашей организации. Техподдержка круглосуточно: <a href="tel:+78002500534">8 800 250-05-34</a></p>
+      <p class="login__help">Нет учётной записи? Доступ выдаёт администратор вашей организации — он присылает приглашение с ссылкой для регистрации. Техподдержка круглосуточно: <a href="tel:+78002500534">8 800 250-05-34</a></p>
     </form>
 
     <footer class="login__foot">
       <nav aria-label="Правовая информация">
-        <a href="../sncard/privacy.html">Политика конфиденциальности</a>
-        <a href="../sncard/cookies.html">Политика использования Cookies</a>
-        <a href="ui-kit.html">Инструкция пользователя</a>
+        <a href="privacy.html">Политика конфиденциальности</a>
+        <a href="cookies.html">Политика использования Cookies</a>
+        <a href="agreement-newsletter.html">Согласие на рассылку</a>
+        <a href="guide.html">Инструкция пользователя</a>
       </nav>
       <span>634009, г. Томск, ул. Розы Люксембург, д. 55</span>
       <span>© ООО «Сибнефтекарт», 2026</span>
@@ -178,7 +180,9 @@
           <path class="ls-line" d="M186,604h8v26M280,604h8v26"/>
           <path class="ls-thin" d="M64,700H356"/>
           <rect class="ls-fill ls-line ls-draw" x="120" y="716" width="180" height="56" rx="28" data-order="3"/>
-          <rect class="ls-level" id="tank-level" x="124" y="744" width="172" height="24" rx="12"/>
+          <!-- Уровень топлива обрезается по внутреннему контуру резервуара с отступом 4px, чтобы повторять скругления торцов -->
+          <clipPath id="tank-clip"><rect x="124" y="720" width="172" height="48" rx="24"/></clipPath>
+          <rect class="ls-level" id="tank-level" x="124" y="744" width="172" height="24" clip-path="url(#tank-clip)"/>
           <path class="ls-line" d="M163,660V716M257,660V716"/>
           <path class="ls-accent" d="M120,744h-18M302,744h18"/>
           <text class="ls-label" x="96" y="748" text-anchor="end">54%</text>

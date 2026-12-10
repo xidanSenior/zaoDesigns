@@ -80,7 +80,7 @@ ${g.items.map(it => `      ${link(it, counts[it.page] || '')}`).join('\n')}
     </div>`).join('\n')}
   </nav>
   <div class="sb__foot">
-    <a class="sb__link" href="${p}ui-kit.html">${ico('i-help')}<span class="sb__label">Инструкция</span></a>
+    <a class="sb__link" href="${p}guide.html">${ico('i-help')}<span class="sb__label">Инструкция</span></a>
     <button class="sb__link sb__collapse" type="button" data-sb-collapse aria-pressed="false">${ico('i-sidebar')}<span class="sb__label">Свернуть меню</span></button>
   </div>
 </aside>`;
@@ -106,6 +106,8 @@ ${groups.map(([title, types]) => `        <div role="group" aria-label="${title}
 }
 
 /* ---------- Верхняя панель ---------- */
+// служебные страницы в поиске по разделам не участвуют: карточка/форма открывается из своего раздела
+const GSEARCH_HIDE = new Set(['admin/site.html', 'admin/site-page.html']);
 function topbar(page, productId) {
   const p = prefixOf(page);
   const hit = INDEX.get(page);
@@ -129,7 +131,7 @@ function topbar(page, productId) {
   ${orgSwitch()}
   <div class="top__right">
     <label class="gsearch"><span class="sr-only">Поиск по разделам</span>${ico('i-search')}<input class="gsearch__input" type="search" placeholder="Поиск по разделам" data-gsearch list="gsearch-list" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></label>
-    <datalist id="gsearch-list">${[...INDEX.values()].map(h => `<option value="${esc(h.item.title)}" data-href="${p}${h.item.page}"></option>`).join('')}</datalist>
+    <datalist id="gsearch-list">${[...INDEX.values()].filter(h => !GSEARCH_HIDE.has(h.item.page)).map(h => `<option value="${esc(h.item.title)}" data-href="${p}${h.item.page}"></option>`).join('')}</datalist>
     <div style="position:relative">
       <button class="icon-btn" type="button" data-pop="pop-notif" aria-expanded="false" aria-controls="pop-notif" aria-label="Уведомления, ${alerts.length} новых">${ico('i-bell')}<span class="badge" aria-hidden="true">${alerts.length}</span></button>
       <div class="pop pop--right notif" id="pop-notif">
@@ -145,7 +147,7 @@ function topbar(page, productId) {
       <div class="pop pop--right" id="pop-user" style="min-width:230px">
         <div class="opts" role="menu" aria-label="Профиль">
           <a class="opt" role="menuitem" href="${p}profile.html">${ico('i-user')}Профиль</a>
-          <a class="opt" role="menuitem" href="${p}ui-kit.html">${ico('i-help')}Инструкция пользователя</a>
+          <a class="opt" role="menuitem" href="${p}guide.html">${ico('i-help')}Инструкция пользователя</a>
           <div class="opt-sep" role="separator"></div>
           <a class="opt" role="menuitem" href="${p}index.html">${ico('i-logout')}Выйти</a>
         </div>
@@ -302,7 +304,7 @@ ${uniq(f.key).map(v => `                <div class="opt" role="option" data-valu
             </div>
           </div>`).join('');
   const th = c => {
-    if (c.type === 'button') return '<th scope="col" class="col-btn"><span class="sr-only">Действие</span></th>';
+    if (c.type === 'button') return '<th scope="col" class="col-btn">Действия</th>';
     const num = c.type === 'num' || c.type === 'money';
     return `<th scope="col"${num ? ' class="num-cell"' : ''}${c.sort ? ` data-sort="${c.type === 'date' || num || c.type === 'bool' ? 'num' : 'text'}"` : ''}>${esc(c.title)}</th>`;
   };
@@ -366,7 +368,7 @@ ${create ? `          <button class="btn btn--danger btn--xs" type="button" data
             <caption class="sr-only">${esc(item.title)} (демо-данные). Столбцы сортируются.</caption>
             <thead><tr>
 ${select ? '              <th class="col-check" scope="col"><label class="cb"><input type="checkbox" aria-label="Выбрать все на странице"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></th>\n' : ''}${def.columns.map(c => `              ${th(c)}`).join('\n')}
-${menu ? '              <th class="col-actions" scope="col"><span class="sr-only">Действия</span></th>\n' : ''}            </tr></thead>
+${menu ? '              <th class="col-actions" scope="col">Действия</th>\n' : ''}            </tr></thead>
             <tbody>
 ${rows.map(r => CELLS.row(d, r)).join('\n')}
             </tbody>

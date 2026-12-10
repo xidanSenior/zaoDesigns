@@ -55,6 +55,8 @@
           { page: 'office/catalogue/shippers.html', title: 'Грузоотправители (грузополучатели)', icon: 'i-box', tpl: 'registry', code: 'ОФ-20' }
         ] },
         { title: 'Управление складом', items: [
+          { page: 'office/warehouse/requests.html', title: 'Заявки на поставку ТМЦ', icon: 'i-requests', tpl: 'registry', code: 'ОФ-36' },
+          { page: 'office/warehouse/invoices.html', title: 'Накладные ТМЦ', icon: 'i-file', tpl: 'registry', code: 'ОФ-37' },
           { page: 'office/warehouse/orders.html', title: 'Поставки ТМЦ', icon: 'i-download', tpl: 'registry', code: 'ОФ-31' },
           { page: 'office/warehouse/movements.html', title: 'Перемещение ТМЦ', icon: 'i-arrow', tpl: 'registry', code: 'ОФ-32' },
           { page: 'office/warehouse/write-offs.html', title: 'Списание ТМЦ', icon: 'i-trash', tpl: 'registry', code: 'ОФ-33' },
@@ -80,6 +82,7 @@
       groups: [
         { title: 'Клиенты', items: [
           { page: 'admin/organizations.html', title: 'Организации', icon: 'i-org', tpl: 'registry', code: 'АДМ-01' },
+          { page: 'admin/contracts.html', title: 'Договоры', icon: 'i-book', tpl: 'registry', code: 'АДМ-07' },
           { page: 'admin/users.html', title: 'Пользователи', icon: 'i-users', tpl: 'registry', code: 'АДМ-02' },
           { page: 'admin/issuers.html', title: 'Эмитенты', icon: 'i-key', tpl: 'registry', code: 'АДМ-03' },
           { page: 'admin/services.html', title: 'Внешние ТО', icon: 'i-station', tpl: 'registry', code: 'АДМ-04' },
@@ -93,11 +96,13 @@
           { page: 'admin/change-log.html', title: 'Журнал изменений', icon: 'i-log', tpl: 'registry', code: 'АДМ-14' }
         ] },
         { title: 'Сервис', items: [
+          { page: 'admin/integrations.html', title: 'Интеграции и API', icon: 'i-copies', tpl: 'card', code: 'АДМ-23' },
           { page: 'admin/create-news.html', title: 'Создание новости', icon: 'i-edit', tpl: 'form', code: 'АДМ-21' },
           { page: 'admin/config.html', title: 'Конфигурация', icon: 'i-settings', tpl: 'form', code: 'АДМ-22' }
         ] },
         { title: 'Сайты', items: [
-          { page: 'admin/sites.html', title: 'Сайты', icon: 'i-globe', tpl: 'registry', code: 'АДМ-31' }
+          { page: 'admin/sites.html', title: 'Сайты', icon: 'i-globe', tpl: 'registry', code: 'АДМ-31' },
+          { page: 'admin/site-directories.html', title: 'Справочники сайтов', icon: 'i-book', tpl: 'registry', code: 'АДМ-32' }
         ] }
       ]
     }
@@ -115,6 +120,7 @@
     { page: 'admin/specification.html', title: 'Спецификация', parent: 'admin/organizations.html', tpl: 'form', code: 'АДМ-01.2' },
     { page: 'admin/site.html', title: 'Сайт', parent: 'admin/sites.html', tpl: 'card', code: 'АДМ-31.1' },
     { page: 'admin/site-page.html', title: 'Страница сайта', parent: 'admin/sites.html', tpl: 'form', code: 'АДМ-31.2' },
+    { page: 'admin/site-directories.html', title: 'Справочники сайтов', parent: 'admin/sites.html', tpl: 'registry', code: 'АДМ-32' },
     { page: 'admin/permissions.html', title: 'Привилегии пользователя', parent: 'admin/users.html', tpl: 'tree', code: 'АДМ-02.1' },
     { page: 'office/warehouse/document.html', title: 'Документ', parent: 'office/warehouse/orders.html', tpl: 'document', code: 'ОФ-3x.1' },
     { page: '404.html', title: 'Страница не найдена', parent: null, tpl: 'form', code: '404' }

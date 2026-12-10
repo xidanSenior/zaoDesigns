@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../designs/styles.css">
   <link rel="stylesheet" href="../styles.css">
 </head>
-<!-- @stub: заглушка создана tools/generate.mjs; экран появится на этапе 4 -->
 <body class="app" data-product="admin">
 <!-- @sprite:start -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,7 +61,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.7h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.5 13.5a5 5 0 0 1 5.5-1M5 10.3a9.5 9.5 0 0 1 4-2M12.5 7.6a9.5 9.5 0 0 1 6.5 2.7M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-file" viewBox="0 0 48 48"><path d="M13 5h15l9 9v29H13zM28 5v9h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 36V22M18.5 27.5 24 22l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 2.5h7.5l4.5 4.5v14.5h-12zM14 2.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v-7M9.25 13.75 12 11l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -99,6 +98,7 @@
     <div class="sb__group">
       <span class="sb__title">Клиенты</span>
       <a class="sb__link" href="../admin/organizations.html"><svg class="ico" aria-hidden="true"><use href="#i-org"/></svg><span class="sb__label">Организации</span></a>
+      <a class="sb__link" href="../admin/contracts.html"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="sb__label">Договоры</span></a>
       <a class="sb__link" href="../admin/users.html"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span class="sb__label">Пользователи</span></a>
       <a class="sb__link" href="../admin/issuers.html"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><span class="sb__label">Эмитенты</span></a>
       <a class="sb__link" href="../admin/services.html"><svg class="ico" aria-hidden="true"><use href="#i-station"/></svg><span class="sb__label">Внешние ТО</span></a>
@@ -114,16 +114,18 @@
     </div>
     <div class="sb__group">
       <span class="sb__title">Сервис</span>
+      <a class="sb__link" href="../admin/integrations.html"><svg class="ico" aria-hidden="true"><use href="#i-copies"/></svg><span class="sb__label">Интеграции и API</span></a>
       <a class="sb__link" href="../admin/create-news.html" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg><span class="sb__label">Создание новости</span></a>
       <a class="sb__link" href="../admin/config.html"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg><span class="sb__label">Конфигурация</span></a>
     </div>
     <div class="sb__group">
       <span class="sb__title">Сайты</span>
       <a class="sb__link" href="../admin/sites.html"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span class="sb__label">Сайты</span></a>
+      <a class="sb__link" href="../admin/site-directories.html"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="sb__label">Справочники сайтов</span></a>
     </div>
   </nav>
   <div class="sb__foot">
-    <a class="sb__link" href="../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
+    <a class="sb__link" href="../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
     <button class="sb__link sb__collapse" type="button" data-sb-collapse aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg><span class="sb__label">Свернуть меню</span></button>
   </div>
 </aside>
@@ -148,7 +150,7 @@
   </div>
   <div class="top__right">
     <label class="gsearch"><span class="sr-only">Поиск по разделам</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="gsearch__input" type="search" placeholder="Поиск по разделам" data-gsearch list="gsearch-list" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></label>
-    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../azs/information.html"></option><option value="Активность ТО" data-href="../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../azs/requests.html"></option><option value="Статистика" data-href="../azs/statistic.html"></option><option value="Информация по смене" data-href="../office/shift.html"></option><option value="Точки обслуживания" data-href="../office/catalogue/service-points.html"></option><option value="Товары" data-href="../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../office/catalogue/shippers.html"></option><option value="Поставки ТМЦ" data-href="../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../office/analytics.html"></option><option value="Отчёты" data-href="../office/reports.html"></option><option value="Копии ЛК" data-href="../pa/copies.html"></option><option value="Организации" data-href="../admin/organizations.html"></option><option value="Пользователи" data-href="../admin/users.html"></option><option value="Эмитенты" data-href="../admin/issuers.html"></option><option value="Внешние ТО" data-href="../admin/services.html"></option><option value="Лицензии" data-href="../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../admin/app-update.html"></option><option value="Журнал изменений" data-href="../admin/change-log.html"></option><option value="Создание новости" data-href="../admin/create-news.html"></option><option value="Конфигурация" data-href="../admin/config.html"></option><option value="Сайты" data-href="../admin/sites.html"></option><option value="Главная" data-href="../dashboard.html"></option><option value="Профиль пользователя" data-href="../profile.html"></option><option value="Карточка организации" data-href="../admin/organization.html"></option><option value="Спецификация" data-href="../admin/specification.html"></option><option value="Сайт" data-href="../admin/site.html"></option><option value="Страница сайта" data-href="../admin/site-page.html"></option><option value="Привилегии пользователя" data-href="../admin/permissions.html"></option><option value="Документ" data-href="../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../404.html"></option></datalist>
+    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../azs/information.html"></option><option value="Активность ТО" data-href="../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../azs/requests.html"></option><option value="Статистика" data-href="../azs/statistic.html"></option><option value="Информация по смене" data-href="../office/shift.html"></option><option value="Точки обслуживания" data-href="../office/catalogue/service-points.html"></option><option value="Товары" data-href="../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../office/catalogue/shippers.html"></option><option value="Заявки на поставку ТМЦ" data-href="../office/warehouse/requests.html"></option><option value="Накладные ТМЦ" data-href="../office/warehouse/invoices.html"></option><option value="Поставки ТМЦ" data-href="../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../office/analytics.html"></option><option value="Отчёты" data-href="../office/reports.html"></option><option value="Копии ЛК" data-href="../pa/copies.html"></option><option value="Организации" data-href="../admin/organizations.html"></option><option value="Договоры" data-href="../admin/contracts.html"></option><option value="Пользователи" data-href="../admin/users.html"></option><option value="Эмитенты" data-href="../admin/issuers.html"></option><option value="Внешние ТО" data-href="../admin/services.html"></option><option value="Лицензии" data-href="../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../admin/app-update.html"></option><option value="Журнал изменений" data-href="../admin/change-log.html"></option><option value="Интеграции и API" data-href="../admin/integrations.html"></option><option value="Создание новости" data-href="../admin/create-news.html"></option><option value="Конфигурация" data-href="../admin/config.html"></option><option value="Сайты" data-href="../admin/sites.html"></option><option value="Справочники сайтов" data-href="../admin/site-directories.html"></option><option value="Главная" data-href="../dashboard.html"></option><option value="Профиль пользователя" data-href="../profile.html"></option><option value="Карточка организации" data-href="../admin/organization.html"></option><option value="Спецификация" data-href="../admin/specification.html"></option><option value="Привилегии пользователя" data-href="../admin/permissions.html"></option><option value="Документ" data-href="../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../404.html"></option></datalist>
     <div style="position:relative">
       <button class="icon-btn" type="button" data-pop="pop-notif" aria-expanded="false" aria-controls="pop-notif" aria-label="Уведомления, 3 новых"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge" aria-hidden="true">3</span></button>
       <div class="pop pop--right notif" id="pop-notif">
@@ -164,7 +166,7 @@
       <div class="pop pop--right" id="pop-user" style="min-width:230px">
         <div class="opts" role="menu" aria-label="Профиль">
           <a class="opt" role="menuitem" href="../profile.html"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Профиль</a>
-          <a class="opt" role="menuitem" href="../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
+          <a class="opt" role="menuitem" href="../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
           <div class="opt-sep" role="separator"></div>
           <a class="opt" role="menuitem" href="../index.html"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Выйти</a>
         </div>
@@ -175,23 +177,44 @@
 <!-- @top:end -->
     <main class="app-content" id="main">
       <div class="phead">
-        <div><h1 class="phead__title">Создание новости</h1><p class="phead__sub">Экран собирается из шаблона «Форма».</p></div>
+        <div>
+          <h1 class="phead__title">Создание новости</h1>
+          <p class="phead__sub">Новость о выпуске ПО для сайта организации. Публикация и рассылка выполняются при выпуске обновления. Данные демонстрационные.</p>
+        </div>
         <div class="tblock" aria-label="Паспорт раздела">
           <div class="tblock__cell"><span class="tblock__k">Раздел</span><span class="tblock__v">АДМ-21</span></div>
-          <div class="tblock__cell"><span class="tblock__k">Шаблон</span><span class="tblock__v">Форма</span></div>
+          <div class="tblock__cell"><span class="tblock__k">Обновлено</span><span class="tblock__v">30.09.2026</span></div>
         </div>
       </div>
-      <div class="dt">
-        <div class="empty">
-          <svg class="empty__art" viewBox="0 0 176 112" aria-hidden="true"><rect class="bp-soft" x="8" y="8" width="160" height="96" rx="4"/><path class="bp" d="M28 30h120M28 50h120M28 70h72"/><path class="bp-accent" d="M120 70h28M134 56v28"/></svg>
-          <div class="empty__title">Раздел ещё не собран в прототипе</div>
-          <p class="empty__text">Он появится на этапе 4: форма с секциями, проверкой полей и липкой панелью «Сохранить». Все компоненты шаблона уже есть в UI kit.</p>
-          <div class="empty__actions"><a class="btn btn--outline btn--sm" href="../ui-kit.html"><span>Открыть UI kit</span></a></div>
+
+      <form class="panel" id="form-news" novalidate>
+        <div class="panel__body" style="display:grid;gap:16px;padding-bottom:24px">
+          <div class="banner banner--info" id="cn-target"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div id="cn-target-text"></div></div>
+          <div class="fld" style="max-width:420px">
+            <label class="fld__label" for="cn-topic">Тема новости</label>
+            <select class="in" id="cn-topic" required></select>
+          </div>
+          <div class="fld" style="max-width:520px">
+            <label class="fld__label" for="cn-title">Заголовок</label>
+            <input class="in" type="text" id="cn-title" maxlength="120" required>
+          </div>
+          <div class="fld" style="max-width:720px">
+            <label class="fld__label" for="cn-text">Текст</label>
+            <textarea class="in" id="cn-text" rows="6" maxlength="2000" required></textarea>
+            <span class="fld__hint">Текст увидят посетители сайта и подписчики рассылки.</span>
+          </div>
         </div>
-      </div>
+        <div class="actionbar" style="margin:0;border-radius:0 0 var(--r-lg) var(--r-lg)">
+          <span class="actionbar__note muted" id="cn-status"></span>
+          <button class="btn btn--primary btn--sm" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Создать</span></button>
+        </div>
+      </form>
     </main>
   </div>
 </div>
+<script src="../data/demo.js"></script>
+<script src="../data/admin.js"></script>
 <script src="../js/app.js"></script>
+<script src="../js/admin-createnews.js"></script>
 </body>
 </html>

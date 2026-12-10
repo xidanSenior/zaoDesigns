@@ -98,7 +98,7 @@
   const tag = (t, tone = 'off') => `<span class="st st--${tone}">${esc(t)}</span>`;
   const iconBtn = (act, icon, tip, extra = '') => `<button class="icon-btn icon-btn--sm" type="button" data-act="${act}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"${extra}>${ico(icon)}</button>`;
   const table = (cap, cols, rows, empty) => rows.length
-    ? `<div class="dt"><div class="dt__scroll"><table class="table"><caption class="sr-only">${esc(cap)}</caption><thead><tr>${cols.map(c => `<th scope="col"${c.cls ? ` class="${c.cls}"` : ''}>${c.t ? esc(c.t) : '<span class="sr-only">Действия</span>'}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`
+    ? `<div class="dt"><div class="dt__scroll"><table class="table"><caption class="sr-only">${esc(cap)}</caption><thead><tr>${cols.map(c => `<th scope="col"${c.cls ? ` class="${c.cls}"` : ''}>${c.t ? esc(c.t) : 'Действия'}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`
     : `<div class="dt"><div class="empty"><svg class="empty__art" viewBox="0 0 176 112" aria-hidden="true"><rect class="bp-soft" x="8" y="8" width="160" height="96" rx="4"/><path class="bp" d="M28 30h120M28 50h120M28 70h72"/><path class="bp-accent" d="M120 70h28M134 56v28"/></svg><div class="empty__title">${empty}</div></div></div>`;
   const bar = (text, actions) => `<div class="tab-intro"><p class="muted">${text}</p><div class="tab-intro__acts">${actions}</div></div>`;
   const banner = (tone, icon, text, small = '') => `<div class="banner banner--${tone}" role="status">${ico(icon)}<div class="banner__text">${text}${small ? `<small>${small}</small>` : ''}</div></div>`;
@@ -159,13 +159,27 @@
   const slugOk = '[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*';
 
   /* ---------- Меню: дерево пунктов, порядок, дочерние пункты ---------- */
-  const MENU_TYPES = { page: 'Страница', external: 'Внешняя ссылка', section: 'Раздел', anchor: 'Якорь секции', catalog: 'Каталог (из справочника)' };
+  // Пять видов «Куда ведёт»: страница сайта, место на странице, группа, каталог, другой сайт
+  const MENU_TYPES = { page: 'Страница сайта', anchor: 'Место на странице', section: 'Группа', catalog: 'Каталог', external: 'Другой сайт' };
   let menu = JSON.parse(JSON.stringify(S.siteMenu));
+  let menuOpen = true;
   const menuTarget = it => {
     if (it.type === 'page') { const p = pageBySlug(it.target); return p ? `<span class="mono">/${esc(it.target)}</span>` : `<span class="st st--plain st--warn">Страница не найдена: пункт ведёт в никуда</span>`; }
     if (it.type === 'anchor') return `<span class="mono">#${esc(it.target)}</span>`;
     if (it.type === 'catalog') return `<span class="mono">/${esc(it.target)}</span> <span class="muted">· подпункты — категории справочника</span>`;
     return `<span class="mono">${esc(it.target)}</span>`;
+  };
+  const menuIssues = () => {
+    const out = [];
+    const walk = items => items.forEach(it => {
+      if (it.type === 'page' && !pageBySlug(it.target)) out.push(`«${it.label}» ведёт на страницу /${it.target}, которой нет`);
+      if (it.type === 'external' && !/^https:\/\//.test(it.target)) out.push(`«${it.label}» — ссылка не https`);
+      if (it.type === 'anchor' && !it.target) out.push(`«${it.label}» — не указано место на странице`);
+      if ((it.type === 'section' || it.type === 'catalog') && it.target && !pageBySlug(it.target)) out.push(`«${it.label}»: страницы /${it.target} пока нет — пункт появится на сайте после её публикации`);
+      if (it.children?.length) walk(it.children);
+    });
+    walk(menu);
+    return out;
   };
   const menuItem = (it, i, list, parent) => `<li class="mtree__item" data-mid="${it.id}">
       <div class="mtree__row${parent ? ' mtree__row--child' : ''}">
@@ -177,11 +191,20 @@
       </div>
       ${!parent && it.children?.length ? `<ol class="mtree mtree--sub">${it.children.map((c, j, l) => menuItem(c, j, l, it)).join('')}</ol>` : ''}
     </li>`;
+  const menuPreview = () => `<div class="menu-prev" role="img" aria-label="Так меню выглядит в шапке сайта">
+      <span class="menu-prev__brand">${esc(set.brand.short || set.brand.name)}</span>
+      <ul class="menu-prev__list">${menu.map(it => `<li>${esc(it.label)}${it.children?.length ? `<ul>${it.children.map(c => `<li>${esc(c.label)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
+    </div>`;
   render.menu = () => {
-    $('#p-menu').innerHTML = bar('Пункты меню в шапке сайта. Подпункты раскрываются при наведении; у пункта «Каталог» подпункты — категории справочника, они добавляются сами.',
-      `<button class="btn btn--outline btn--sm" type="button" data-menu-add>${ico('i-plus')}<span>Добавить пункт</span></button>`)
-      + `<div class="panel">${menu.length ? `<ol class="mtree">${menu.map((it, i, l) => menuItem(it, i, l)).join('')}</ol>` : '<div class="empty"><div class="empty__title">Меню пустое — добавьте пункты</div></div>'}
-      <div class="actionbar"><span class="actionbar__note" hidden>Есть несохранённые изменения</span><button class="btn btn--ghost btn--sm" type="button" data-menu-reset><span>Отменить</span></button><button class="btn btn--primary btn--sm" type="button" data-menu-save><span>Сохранить</span></button></div></div>`;
+    const issues = menuIssues();
+    $('#p-menu').innerHTML = bar('Пункты меню в шапке сайта. «Куда ведёт» — пять видов: страница сайта, место на странице, группа, каталог и другой сайт. У пункта «Каталог» подпункты — категории справочника, они добавляются сами.',
+      `<button class="btn btn--outline btn--sm" type="button" data-menu-expand>${ico(menuOpen ? 'i-minus' : 'i-plus')}<span>${menuOpen ? 'Свернуть все' : 'Развернуть все'}</span></button>`
+      + `<button class="btn btn--outline btn--sm" type="button" data-menu-add>${ico('i-plus')}<span>Добавить пункт</span></button>`
+      + `<button class="btn btn--ghost btn--sm" type="button" data-site-ops="menu">${ico('i-history')}<span>История операций</span></button>`)
+      + (issues.length ? banner('warn', 'i-warn', `Пункты меню с проблемами: ${issues.length}`, issues.slice(0, 3).join('; ') + (issues.length > 3 ? ` и ещё ${issues.length - 3}` : '')) : '')
+      + `<div class="panel">${menu.length ? `<ol class="mtree${menuOpen ? '' : ' is-closed'}">${menu.map((it, i, l) => menuItem(it, i, l)).join('')}</ol>` : '<div class="empty"><div class="empty__title">Меню пустое — добавьте пункты</div></div>'}
+      <div class="actionbar"><span class="actionbar__note" hidden>Есть несохранённые изменения</span><button class="btn btn--ghost btn--sm" type="button" data-menu-reset><span>Отменить</span></button><button class="btn btn--primary btn--sm" type="button" data-menu-save><span>Сохранить</span></button></div></div>`
+      + `<div class="sub-h">Так в шапке сайта</div>` + menuPreview();
     markDirty('menu', dirty.has('menu'));
   };
   const findMenu = id => { for (const it of menu) { if (it.id === id) return [it, menu]; const c = (it.children || []).find(x => x.id === id); if (c) return [c, it.children, it]; } return []; };
@@ -192,8 +215,8 @@
       { key: 'type', label: 'Тип', type: 'select', span: 6, value: it?.type || 'page', options: Object.entries(MENU_TYPES).filter(([k]) => !parent || k !== 'catalog') },
       { key: 'page', label: 'Страница сайта', type: 'select', span: 6, value: it?.type === 'page' ? it.target : '', options: pageOptions(), show: v => v.type === 'page' },
       { key: 'url', label: 'Ссылка (URL)', type: 'mono', span: 6, required: true, value: it?.type === 'external' ? it.target : '', pattern: 'https?://.+', err: 'Полный адрес, например https://lk.sncard.ru', placeholder: 'https://', show: v => v.type === 'external' },
-      { key: 'anchor', label: 'Якорь секции', type: 'mono', span: 6, required: true, value: it?.type === 'anchor' ? it.target : '', hint: 'id секции на главной, например map', pattern: '[a-z0-9-]+', err: 'Латиница, цифры и дефис', show: v => v.type === 'anchor' },
-      { key: 'section', label: 'Раздел (slug)', type: 'mono', span: 6, required: true, value: ['section', 'catalog'].includes(it?.type) ? it.target : '', pattern: slugOk, err: 'Латиница, цифры и дефис', hint: 'Подпункты — категории справочника, добавляются автоматически', show: v => v.type === 'section' || v.type === 'catalog' }
+      { key: 'anchor', label: 'Место на странице', type: 'mono', span: 6, required: true, value: it?.type === 'anchor' ? it.target : '', hint: 'id секции на главной, например map', pattern: '[a-z0-9-]+', err: 'Латиница, цифры и дефис', show: v => v.type === 'anchor' },
+      { key: 'section', label: 'Группа (slug)', type: 'mono', span: 6, required: true, value: ['section', 'catalog'].includes(it?.type) ? it.target : '', pattern: slugOk, err: 'Латиница, цифры и дефис', hint: 'У «Каталога» подпункты — категории справочника, добавляются автоматически', show: v => v.type === 'section' || v.type === 'catalog' }
     ],
     save: v => {
       const target = { page: v.page, external: v.url, anchor: v.anchor, section: v.section, catalog: v.section }[v.type];
@@ -204,7 +227,8 @@
   });
   $('#p-menu').addEventListener('click', e => {
     if (e.target.closest('[data-menu-add]')) return menuDialog();
-    if (e.target.closest('[data-menu-save]')) { S.siteMenu.splice(0, S.siteMenu.length, ...JSON.parse(JSON.stringify(menu))); markDirty('menu', false); changed('Меню сохранено'); return; }
+    if (e.target.closest('[data-menu-expand]')) { menuOpen = !menuOpen; return render.menu(); }
+    if (e.target.closest('[data-menu-save]')) { S.siteMenu.splice(0, S.siteMenu.length, ...JSON.parse(JSON.stringify(menu))); markDirty('menu', false); window.SNC_SITEOPS.add({ section: 'menu', object: 'Меню в шапке', op: 'change', changes: [['пунктов', '', String(menu.length)]] }); changed('Меню сохранено'); return; }
     if (e.target.closest('[data-menu-reset]')) { menu = JSON.parse(JSON.stringify(S.siteMenu)); markDirty('menu', false); render.menu(); return; }
     const b = e.target.closest('[data-act]'), li = e.target.closest('[data-mid]'); if (!b || !li) return;
     const [it, list] = findMenu(Number(li.dataset.mid)), i = list.indexOf(it);
@@ -218,11 +242,14 @@
   /* ---------- Страницы ---------- */
   render.pages = () => {
     $('[data-count="pages"]').textContent = S.sitePages.length;
-    $('#p-pages').innerHTML = bar('Страница собирается из блоков. Черновик на сайте не виден; опубликованная появляется после сборки.',
-      `<button class="btn btn--primary btn--sm" type="button" data-page-add>${ico('i-plus')}<span>Добавить страницу</span></button>`)
-      + table('Страницы сайта', [{ t: 'Адрес' }, { t: 'Заголовок' }, { t: 'Блоков', cls: 'num-cell' }, { t: 'Статус' }, { t: 'Изменена' }, { cls: 'col-actions3' }],
+    $('#p-pages').innerHTML = bar('Страница собирается из блоков. Черновик на сайте не виден; опубликованная появляется после сборки. Адрес закреплённых страниц менять нельзя — на них смотрят другие части сайта.',
+      `<button class="btn btn--primary btn--sm" type="button" data-page-add>${ico('i-plus')}<span>Добавить страницу</span></button>`
+      + `<button class="btn btn--ghost btn--sm" type="button" data-site-ops="pages">${ico('i-history')}<span>История операций</span></button>`)
+      + table('Страницы сайта', [{ t: 'Адрес' }, { t: 'Заголовок' }, { t: 'Нужна для' }, { t: 'Блоков', cls: 'num-cell' }, { t: 'Статус' }, { t: 'Изменена' }, { cls: 'col-actions3' }],
         S.sitePages.map(p => `<tr data-pid="${p.id}"><td class="mono">${p.slug ? `/${esc(p.slug)}` : '<span class="st st--plain st--info">главная</span>'}</td>
-          <td class="cell-main"><a href="site-page.html?site=${site.id}&page=${p.id}">${esc(p.title)}</a></td><td class="num-cell">${p.blocks}</td>
+          <td class="cell-main"><a href="site-page.html?site=${site.id}&page=${p.id}">${esc(p.title)}</a></td>
+          <td class="col-needed">${(p.neededFor || []).map(t => `<span class="st st--plain">${esc(t)}</span>`).join(' ') || '<span class="muted">—</span>'}</td>
+          <td class="num-cell">${p.blocks}</td>
           <td>${p.status === 'published' ? tag('Опубликована', 'ok') : tag('Черновик')}</td><td class="mono muted">${esc(p.updated)}</td>
           <td class="col-actions3"><span class="row-acts">${iconBtn('pub', p.status === 'published' ? 'i-eye-off' : 'i-eye', p.status === 'published' ? 'Вернуть в черновик' : 'Опубликовать')}
             <a class="icon-btn icon-btn--sm" href="site-page.html?site=${site.id}&page=${p.id}" data-tip="Страница: поля и блоки" aria-label="Редактировать ${esc(p.title)}">${ico('i-edit')}</a>${iconBtn('del', 'i-trash', 'Удалить страницу')}</span></td></tr>`), 'Страниц пока нет');
@@ -249,11 +276,15 @@
       if (!await SNC.confirm({ title: 'Смена статуса страницы', sub: p.title, icon: pub ? 'i-eye' : 'i-eye-off', cta: pub ? 'Опубликовать' : 'Вернуть в черновик',
         items: pub ? [`Страница «${p.title}» появится на ${site.domain} после сборки`, 'Пункты меню, которые ведут на неё, заработают'] : [`Страница «${p.title}» пропадёт с сайта после сборки`, 'Ссылки и пункты меню на неё станут вести в никуда', !p.slug ? 'Это главная: без неё сайт не собирается' : 'Блоки и поля страницы сохранятся'].filter(Boolean) })) return;
       p.status = pub ? 'published' : 'draft'; render.pages();
+      window.SNC_SITEOPS.add({ section: 'pages', object: p.title, op: pub ? 'publish' : 'unpublish' });
       changed('Статус страницы изменён');
     }
     if (b.dataset.act === 'del') {
-      if (!await SNC.confirm({ title: 'Удалить страницу?', sub: p.title, icon: 'i-trash', cta: 'Удалить', items: ['Страница удалится вместе со всеми её блоками', 'Пункты меню на неё станут вести в никуда — проверьте вкладку «Меню»', 'Сразу после удаления его можно отменить'] })) return;
+      if (!await SNC.confirm({ title: 'Удалить страницу?', sub: p.title, icon: 'i-trash', cta: 'Удалить',
+        items: ['Страница удалится вместе со всеми её блоками', 'Пункты меню на неё станут вести в никуда — проверьте вкладку «Меню»',
+          ...(p.neededFor?.length ? [`Страница нужна для: ${p.neededFor.join(', ')} — эти части сайта перестанут работать`] : []), 'Сразу после удаления его можно отменить'] })) return;
       S.sitePages.splice(i, 1); K.savePages(); render.pages(); head();
+      window.SNC_SITEOPS.add({ section: 'pages', object: p.title, op: 'delete' });
       undoToast('Страница удалена', () => { S.sitePages.splice(i, 0, p); K.savePages(); render.pages(); head(); });
     }
   });
@@ -264,12 +295,17 @@
   render.news = () => {
     $('[data-count="news"]').textContent = S.siteNews.length;
     $('#p-news').innerHTML = banner('info', 'i-info', 'Новости о выпуске ПО создаются в «Выпуск обновления»', `Они выходят на сайте, где включён модуль «Новость о выпуске ПО»${site.releaseNews ? ' — сейчас это этот сайт' : ''}.`)
-      + bar('Лента /news: вкладки — темы новостей. Новость создаётся черновиком; при публикации письмо получают подписчики, если включена рассылка.',
+      + bar('Лента /news: вкладки — темы новостей. Новость создаётся черновиком; при публикации письмо получают подписчики, если включена рассылка. «Дослать» — повторная отправка тем, кому письмо не дошло.',
         `<button class="btn btn--outline btn--sm" type="button" data-dialog="dlg-cats">${ico('i-book')}<span>Темы</span></button><button class="btn btn--primary btn--sm" type="button" data-news-add>${ico('i-plus')}<span>Добавить новость</span></button>`)
-      + table('Новости сайта', [{ t: 'Дата публикации' }, { t: 'Заголовок' }, { t: 'Тема' }, { t: 'Адрес' }, { t: 'Статус' }, { cls: 'col-actions3' }],
-        S.siteNews.map(n => `<tr data-nid="${n.id}"><td class="mono">${n.publishedAt || '—'}</td><td class="cell-main">${esc(n.title)}</td><td>${n.category ? esc(n.category) : '<span class="muted">без темы</span>'}</td><td class="mono muted">/news#${esc(n.slug)}</td>
-          <td>${n.status === 'published' ? tag('Опубликована', 'ok') : tag('Черновик')}${n.notified ? ` <span class="mail-mark" role="img" data-tip="Разослана подписчикам" aria-label="Разослана подписчикам">${ico('i-ok')}</span>` : ''}</td>
-          <td class="col-actions3"><span class="row-acts">${iconBtn('pub', n.status === 'published' ? 'i-eye-off' : 'i-eye', n.status === 'published' ? 'Снять с публикации' : 'Опубликовать')}${iconBtn('edit', 'i-edit', 'Редактировать новость')}${iconBtn('del', 'i-trash', 'Удалить новость')}</span></td></tr>`), 'Новостей пока нет');
+      + table('Новости сайта', [{ t: 'Дата публикации' }, { t: 'Заголовок' }, { t: 'Тема' }, { t: 'Рассылка' }, { t: 'Дата рассылки' }, { t: 'Статус' }, { cls: 'col-actions3' }],
+        S.siteNews.map(n => {
+          const [mt, mtone] = S.MAIL_TAGS[n.mail || 'none'];
+          const report = n.mail === 'sent' || n.mail === 'failed';
+          return `<tr data-nid="${n.id}"><td class="mono">${n.publishedAt || '—'}</td><td class="cell-main">${esc(n.title)}</td><td>${n.category ? esc(n.category) : '<span class="muted">без темы</span>'}</td>
+          <td><span class="st st--${mtone}">${mt}</span></td><td class="mono muted">${n.mailAt || '—'}</td>
+          <td>${n.status === 'published' ? tag('Опубликована', 'ok') : tag('Черновик')}</td>
+          <td class="col-actions3"><span class="row-acts">${iconBtn('pub', n.status === 'published' ? 'i-eye-off' : 'i-eye', n.status === 'published' ? 'Снять с публикации' : 'Опубликовать')}${iconBtn('edit', 'i-edit', 'Редактировать новость')}${report ? `<span data-tip="Отчёт о рассылке"><button class="icon-btn icon-btn--sm" type="button" data-mail-report aria-label="Отчёт о рассылке: ${esc(n.title)}">${ico('i-log')}</button></span>` : ''}${iconBtn('del', 'i-trash', 'Удалить новость')}</span></td></tr>`;
+        }), 'Новостей пока нет');
   };
   const newsDialog = n => edit({
     title: n ? 'Новость' : 'Добавить новость', cta: n ? 'Сохранить' : 'Создать черновик',
@@ -281,7 +317,7 @@
     ],
     save: v => {
       if (n) { Object.assign(n, { title: v.title, category: v.category }); render.news(); if (n.status === 'published') changed('Новость сохранена'); else SNC.toast({ type: 'ok', title: 'Новость сохранена' }); return; }
-      const x = { id: Date.now(), publishedAt: '', title: v.title, category: v.category, slug: translit(v.title), status: 'draft', notified: false };
+      const x = { id: Date.now(), publishedAt: '', title: v.title, category: v.category, slug: translit(v.title), status: 'draft', notified: false, mail: 'none', mailAt: '' };
       S.siteNews.unshift(x); render.news(); $(`tr[data-nid="${x.id}"]`).classList.add('is-changed');
       SNC.toast({ type: 'ok', title: 'Черновик новости создан', text: 'Опубликуйте его кнопкой в строке.' });
     }
@@ -291,8 +327,28 @@
     : !site.enabled ? 'Сайт выключен — новость появится после включения, писем не будет'
     : !set.modules.newsletter ? 'Рассылка у сайта выключена — писем не будет'
     : site.subscribers ? `Письмо получат подписчики сайта: ${site.subscribers}` : 'У сайта пока нет подписчиков — писем не будет';
+  // Отчёт о рассылке: адресаты, статусы доставки, попытки; «Дослать» — повторная отправка недоставленным
+  let mailNews = null;
+  const MAIL_ST = { ok: ['Доставлено', 'ok'], err: ['Ошибка', 'err'], wait: ['В очереди', 'info'] };
+  const drawMail = () => {
+    const rep = S.newsMail[mailNews.id] || { attempts: 0, recipients: [] };
+    const bad = rep.recipients.filter(r => r.status !== 'ok').length;
+    $('[data-mail-sub]').textContent = `${mailNews.title} · попыток: ${rep.attempts} · адресатов: ${rep.recipients.length} · не доставлено: ${bad}`;
+    $('[data-mail-body]').innerHTML = rep.recipients.length ? `<div class="dt"><div class="dt__scroll"><table class="table"><caption class="sr-only">Адресаты рассылки</caption>
+      <thead><tr><th scope="col">Адрес</th><th scope="col">Статус</th><th scope="col">Попыток</th></tr></thead>
+      <tbody>${rep.recipients.map(r => { const [t, tone] = MAIL_ST[r.status] || MAIL_ST.wait; return `<tr><td class="mono">${esc(r.email)}</td><td><span class="st st--${tone}">${t}</span></td><td class="mono muted">${r.tries}</td></tr>`; }).join('')}</tbody></table></div></div>`
+      : '<div class="empty"><div class="empty__title">Рассылка по этой новости ещё не запускалась</div></div>';
+    const blocked = !site.enabled ? 'Сайт выключен — досылка недоступна' : !set.modules.newsletter ? 'Рассылка у сайта выключена' : !bad ? 'Все письма доставлены — досылать нечего' : 'Досылка повторно отправит письмо тем, кому оно не дошло';
+    $('[data-mail-resend]').disabled = blocked !== 'Досылка повторно отправит письмо тем, кому оно не дошло';
+    $('[data-mail-note]').textContent = blocked;
+  };
   $('#p-news').addEventListener('click', async e => {
     if (e.target.closest('[data-news-add]')) return newsDialog();
+    const mr = e.target.closest('[data-mail-report]');
+    if (mr) {
+      mailNews = S.siteNews.find(x => x.id === Number(mr.closest('tr[data-nid]').dataset.nid));
+      drawMail(); SNC.dialog.open('drawer-mail'); return;
+    }
     const b = e.target.closest('[data-act]'), tr = e.target.closest('tr[data-nid]'); if (!b || !tr) return;
     const n = S.siteNews.find(x => x.id === Number(tr.dataset.nid)), i = S.siteNews.indexOf(n);
     if (b.dataset.act === 'edit') newsDialog(n);
@@ -301,13 +357,40 @@
       if (!await SNC.confirm({ title: 'Смена статуса новости', sub: n.title, icon: pub ? 'i-eye' : 'i-eye-off', cta: pub ? 'Опубликовать' : 'Снять с публикации',
         items: pub ? [`Новость появится в ленте на ${site.domain}`, mailLine(n)] : ['Новость исчезнет с сайта после сборки', 'Письмо, если оно уже ушло, не отзывается'] })) return;
       n.status = pub ? 'published' : 'draft';
-      if (pub) { n.publishedAt = '20.10.2026'; if (site.enabled && set.modules.newsletter && site.subscribers) n.notified = true; }
+      if (pub) {
+        n.publishedAt = '20.10.2026';
+        if (site.enabled && set.modules.newsletter && site.subscribers && !n.notified) {
+          n.notified = true; n.mail = 'sent'; n.mailAt = '20.10.2026';
+          S.newsMail[n.id] = S.newsMail[n.id] || { attempts: 1, recipients: [{ email: 'ivanov@mail.ru', status: 'ok', tries: 1 }] };
+          window.SNC_SITEOPS.add({ section: 'news', object: n.title, op: 'mailing', changes: [['письмо подписчикам', '', `${site.subscribers} адресатам`]] });
+        }
+        if (!set.modules.newsletter && n.mail === 'onpublish') n.mail = 'off';
+      }
       render.news(); changed('Статус новости изменён', pub && n.notified ? `Письмо уходит подписчикам: ${site.subscribers}` : '');
     }
     if (b.dataset.act === 'del') {
       if (!await SNC.confirm({ title: 'Удалить новость?', sub: n.title, icon: 'i-trash', cta: 'Удалить', items: ['Новость пропадёт из ленты и из админки', 'Сразу после удаления его можно отменить'] })) return;
       S.siteNews.splice(i, 1); render.news(); undoToast('Новость удалена', () => { S.siteNews.splice(i, 0, n); render.news(); });
     }
+  });
+  $('#drawer-mail').addEventListener('click', async e => {
+    if (e.target.closest('[data-close]')) return SNC.dialog.close('drawer-mail');
+    if (!e.target.closest('[data-mail-resend]')) return;
+    const rep = S.newsMail[mailNews.id]; if (!rep) return;
+    const bad = rep.recipients.filter(r => r.status !== 'ok');
+    if (!bad.length || !site.enabled || !set.modules.newsletter) return;
+    if (!await SNC.confirm({ title: 'Дослать письмо?', sub: mailNews.title, icon: 'i-log', cta: 'Дослать',
+      items: [`Повторно уйдёт писем: ${bad.length}`, 'Досылаются только недоставленные — остальным повтор не приходит', 'Ход и результат — в этом отчёте'] })) return;
+    rep.attempts += 1;
+    setTimeout(() => {
+      bad.forEach(r => { r.status = 'ok'; r.tries += 1; });
+      mailNews.mail = 'sent'; mailNews.mailAt = '20.10.2026'; mailNews.notified = true; K.persist();
+      if ($('#drawer-mail').open) drawMail();
+      render.news();
+      window.SNC_SITEOPS.add({ section: 'news', object: mailNews.title, op: 'mailing', changes: [['досылка', `${bad.length} не доставлено`, 'доставлено всем']] });
+      SNC.toast({ type: 'ok', title: 'Письма досланы', text: `${mailNews.title}: ${bad.length} повторных отправок` });
+    }, 900);
+    SNC.toast({ type: 'info', title: 'Досылка запущена', text: `Адресатов в очереди: ${bad.length}` });
   });
   // Темы новостей: порядок, добавление, удаление (тему с новостями убрать нельзя)
   let draftCats = [];
@@ -391,7 +474,8 @@
   render.redirects = () => {
     $('[data-count="redirects"]').textContent = S.redirects.length;
     $('#p-redirects').innerHTML = banner('info', 'i-info', 'Правило нужно, только если адрес страницы изменился', 'Старые адреса вида /страница.html перенаправляются на /страница сами. Правила начнут работать после следующей сборки сайта.')
-      + bar('Перенаправления со старых адресов — чтобы ссылки из поисковиков и закладок не вели на 404.', `<button class="btn btn--primary btn--sm" type="button" data-red-add>${ico('i-plus')}<span>Добавить правило</span></button>`)
+      + bar('Перенаправления со старых адресов — чтобы ссылки из поисковиков и закладок не вели на 404.', `<button class="btn btn--primary btn--sm" type="button" data-red-add>${ico('i-plus')}<span>Добавить правило</span></button>`
+        + `<button class="btn btn--ghost btn--sm" type="button" data-site-ops="redirects">${ico('i-history')}<span>История операций</span></button>`)
       + table('Редиректы', [{ t: 'Старый адрес' }, { t: 'Новый адрес' }, { t: 'Код' }, { cls: 'col-actions2' }],
         S.redirects.map(r => `<tr data-rid="${r.id}"><td class="mono">${esc(r.fromPath)}</td><td class="mono">${esc(r.toPath)}</td><td>${tag(r.code === 301 ? '301 — постоянный' : '302 — временный', r.code === 301 ? 'info' : 'off')}</td>
           <td class="col-actions2"><span class="row-acts">${iconBtn('edit', 'i-edit', 'Правило редиректа')}${iconBtn('del', 'i-trash', 'Удалить правило')}</span></td></tr>`), 'Правил пока нет');
@@ -415,7 +499,8 @@
     },
     save: v => {
       const x = { fromPath: v.fromPath, toPath: v.toPath, code: Number(v.code) };
-      if (r) Object.assign(r, x); else S.redirects.push({ id: Date.now(), ...x });
+      if (r) { const was = { toPath: r.toPath, code: r.code }; Object.assign(r, x); window.SNC_SITEOPS.add({ section: 'redirects', object: x.fromPath, op: 'change', changes: [['куда', was.toPath, x.toPath], ['код', String(was.code), String(x.code)]] }); }
+      else { S.redirects.push({ id: Date.now(), ...x }); window.SNC_SITEOPS.add({ section: 'redirects', object: x.fromPath, op: 'create', changes: [['куда', '', x.toPath], ['код', '', String(x.code)]] }); }
       render.redirects(); changed('Правило сохранено', 'Начнёт работать после сборки сайта');
     }
   });
@@ -426,7 +511,7 @@
     if (b.dataset.act === 'edit') redDialog(r);
     if (b.dataset.act === 'del') {
       if (!await SNC.confirm({ title: 'Удалить правило?', sub: r.fromPath, icon: 'i-trash', cta: 'Удалить', items: [`Адрес ${r.fromPath} после сборки будет отвечать 404`, 'Сразу после удаления его можно отменить'] })) return;
-      S.redirects.splice(i, 1); render.redirects(); undoToast('Правило удалено', () => { S.redirects.splice(i, 0, r); render.redirects(); });
+      S.redirects.splice(i, 1); render.redirects(); window.SNC_SITEOPS.add({ section: 'redirects', object: r.fromPath, op: 'delete' }); undoToast('Правило удалено', () => { S.redirects.splice(i, 0, r); render.redirects(); });
     }
   });
   /* ================= НАСТРОЙКИ =================
@@ -434,8 +519,8 @@
   const fld = (id, label, ctl, { span = 12, req = false, hint = '' } = {}) => `<div class="fld span-${span}"><label class="fld__label" for="${id}">${label}${req ? ' <span class="fld__req" aria-hidden="true">*</span>' : ''}</label>${ctl}${hint ? `<span class="fld__hint">${hint}</span>` : ''}<span class="fld__err"></span></div>`;
   const inp = (id, v = '', extra = '') => `<input class="in" id="${id}" value="${esc(v)}" autocomplete="off"${extra}>`;
   const mono = (id, v = '', extra = '') => `<input class="in in--mono" id="${id}" value="${esc(v)}" autocomplete="off" spellcheck="false"${extra}>`;
-  const settingsForm = (id, intro, body) => `<form class="panel set-form" data-set="${id}" novalidate>
-      <div class="set-form__head"><p class="muted">${intro}</p><span class="actionbar__note" hidden>Есть несохранённые изменения</span><button class="btn btn--primary btn--sm" type="submit"><span>Сохранить</span></button></div>
+  const settingsForm = (id, intro, body, ops) => `<form class="panel set-form" data-set="${id}" novalidate>
+      <div class="set-form__head"><p class="muted">${intro}</p>${ops ? `<button class="btn btn--ghost btn--sm" type="button" data-site-ops="${ops}">${ico('i-history')}<span>История операций</span></button>` : ''}<span class="actionbar__note" hidden>Есть несохранённые изменения</span><button class="btn btn--primary btn--sm" type="submit"><span>Сохранить</span></button></div>
       <div class="panel__body">${body}</div></form>`;
   const sec = (title, text, body) => `<section class="fsec"><div><h2 class="fsec__title">${title}</h2>${text ? `<p class="fsec__text">${text}</p>` : ''}</div><div class="form-grid">${body}</div></section>`;
   // Список строк с «Добавить» и «Убрать»: телефоны, email, правовые ссылки, реквизиты
@@ -457,7 +542,7 @@
         + `<div class="fld span-12"><label class="sw"><input type="checkbox" id="g-enabled"${site.enabled ? ' checked' : ''}><span class="sw__track"></span>Сайт включён</label><span class="fld__hint">Выключенный сайт не собирается; опубликованная версия остаётся на хостинге.</span></div>`
         + fld('g-legal', 'Юридическое лицо', inp('g-legal', site.legalName, ' required'), { req: true, hint: 'Например, АО «НПФ «Сибнефтекарт». На сайте — в © подвала, заголовке и разметке для поисковиков; в письмах подписчикам — отправитель и подпись.' }))
       + sec('Шапка', 'Название и подпись рядом с логотипом; краткое название — в штампе страниц.', fld('g-name', 'Название в шапке', inp('g-name', set.brand.name, ' required'), { span: 6, req: true })
-        + fld('g-sub', 'Подпись', inp('g-sub', set.brand.sub), { span: 6 }) + fld('g-short', 'Краткое название (штамп страниц)', inp('g-short', set.brand.short, ' maxlength="12"'), { span: 6 })));
+        + fld('g-sub', 'Подпись', inp('g-sub', set.brand.sub), { span: 6 }) + fld('g-short', 'Краткое название (штамп страниц)', inp('g-short', set.brand.short, ' maxlength="12"'), { span: 6 }), 'general'));
   };
   /* ---------- Тема ---------- */
   render.theme = () => {
@@ -488,7 +573,7 @@
         + fld('seo-og', 'Картинка для превью ссылки', mono('seo-og', s.ogImage, ' placeholder="Загрузите файл или вставьте ссылку"'), { hint: 'JPG или PNG, 1200×630. SVG мессенджеры не показывают.' }))}</div>
       <aside class="seo-prev" aria-labelledby="seo-prev-h"><div class="seo-prev__head"><h3 class="fsec__title" id="seo-prev-h">Так увидят страницу</h3>
         <select class="in" data-seo-page aria-label="Страница для превью">${S.sitePages.filter(p => p.status === 'published').map(p => `<option value="${p.id}"${p.slug === 'contacts' ? ' selected' : ''}>${esc(p.title)}</option>`).join('')}</select></div>
-        <div data-seo-out></div><p class="muted dt__note">Примерно: каждый поисковик и мессенджер оформляет превью по-своему, Яндекс может подставить свой текст описания.</p></aside></div>`);
+        <div data-seo-out></div><p class="muted dt__note">Примерно: каждый поисковик и мессенджер оформляет превью по-своему, Яндекс может подставить свой текст описания.</p></aside></div>`, 'seo');
     drawSeo();
   };
   const drawSeo = () => {
@@ -535,7 +620,17 @@
       gives: ['Посещаемость, источники переходов и поисковые запросы — в кабинете Яндекс Метрики', 'Карта кликов и переходы по внешним ссылкам', 'Считаются только посетители, принявшие cookies'],
       checks: () => [[/^\d+$/.test(mods.metrikaId || ''), 'Указан номер счётчика', null], [!!set.footer.cookie[1], 'Указана ссылка на правила cookies в «Подвале» — на неё ведёт уведомление о cookies', 'settings/footer', 'Подвал']],
       extra: () => fld('m-id', 'Номер счётчика', mono('m-id', mods.metrikaId, ' inputmode="numeric" pattern="[0-9]{5,10}" data-err="Только цифры, например 98765432" placeholder="98765432"'), { hint: 'Из кабинета metrika.yandex.ru, «Настройка» счётчика. Счётчик ставится только посетителям, которые приняли cookies. Вебвизор выключен.' }),
-      off: 'Счётчика на сайте нет. Номер сохраняется и снова заработает, если включить модуль.' }
+      off: 'Счётчика на сайте нет. Номер сохраняется и снова заработает, если включить модуль.' },
+    hotline: { title: 'Горячая линия', line: 'Номер 8-800 рядом с телефоном в шапке',
+      gives: ['Номер горячей линии в шапке сайта — рядом с обычным телефоном', 'Подпись под номером, например «Звонок по России бесплатный»', 'Номер виден и на телефонах — звонок в один клик'],
+      checks: () => [[/^[+0-9][0-9 ()-]{9,}$/.test(mods.hotlinePhone || ''), 'Указан номер горячей линии', null]],
+      extra: () => fld('m-hotline-phone', 'Номер горячей линии', mono('m-hotline-phone', mods.hotlinePhone, ' inputmode="tel" data-err="Например 8 800 000-00-00" placeholder="8 800 000-00-00"'), { span: 6, hint: 'Показывается в шапке рядом с обычным телефоном' })
+        + fld('m-hotline-note', 'Подпись под номером', inp('m-hotline-note', mods.hotlineNote), { span: 6, hint: 'Например: «Звонок по России бесплатный»' }),
+      off: 'Номера в шапке нет. Номер и подпись сохраняются и появятся, если модуль включить.' },
+    vmenu: { title: 'Вертикальное меню', line: 'Меню в левой колонке сайта из блоков главной',
+      gives: ['Вертикальное меню в левой колонке сайта — поверх обычного меню в шапке', 'Пункты собираются из блоков главной страницы: название блока становится пунктом', 'Ссылка ведёт на блок: страница прокручивается до секции', 'Полезно для лендингов с большим числом разделов'],
+      checks: () => { const home = S.sitePages.find(p => !p.slug); return [[home && home.status === 'published' && home.blocks > 0, home && home.blocks > 0 ? 'Главная опубликована — пункты собираются из её блоков' : 'Главная опубликована и на ней есть блоки — из них собираются пункты', 'content/pages', 'Страницы']]; },
+      off: 'Левой колонки на сайте нет, пункты меню в шапке не меняются.' }
   };
   const needs = key => MODS[key].checks().some(([ok]) => !ok);
   render.modules = () => {
@@ -548,7 +643,7 @@
           <div class="sub-h">Что даёт на сайте</div><ul class="mods__gives">${m.gives.map(g => `<li>${g}</li>`).join('')}</ul>
           ${m.extra ? m.extra() : ''}
           ${checks.length ? `<div class="sub-h">Что нужно, чтобы заработало</div><ul class="checks">${checks.map(([ok, t, link, lt]) => `<li class="${ok ? 'is-ok' : 'is-miss'}">${ico(ok ? 'i-ok' : 'i-warn')}<span>${t}${!ok && link ? ` · <a href="#${link}" data-goto="${link}">${lt}</a>` : ''}</span></li>`).join('')}</ul>` : ''}
-          <div class="sub-h">Когда выключен</div><p class="muted">${m.off}</p>${m.foot ? `<p class="muted dt__note">${m.foot}</p>` : ''}</div></div>`);
+          <div class="sub-h">Когда выключен</div><p class="muted">${m.off}</p>${m.foot ? `<p class="muted dt__note">${m.foot}</p>` : ''}</div></div>`, 'modules');
     markDirty('modules', dirty.has('modules'));
   };
   $('#p-modules').addEventListener('click', e => {
@@ -561,7 +656,11 @@
     mods[t.dataset.modOn] = t.checked; mod = t.dataset.modOn; markDirty('modules', true); render.modules();
     $(`[data-mod-on="${mod}"]`).focus();
   });
-  $('#p-modules').addEventListener('input', e => { if (e.target.id === 'm-id') { mods.metrikaId = e.target.value.trim(); } });
+  $('#p-modules').addEventListener('input', e => {
+    if (e.target.id === 'm-id') mods.metrikaId = e.target.value.trim();
+    if (e.target.id === 'm-hotline-phone') mods.hotlinePhone = e.target.value.trim();
+    if (e.target.id === 'm-hotline-note') mods.hotlineNote = e.target.value.trim();
+  });
   /* ---------- Подвал ---------- */
   render.footer = () => {
     const f = set.footer, pages = S.sitePages.map(p => p.slug).filter(Boolean);
@@ -577,6 +676,10 @@
 
   /* ---------- Поведение всех форм настроек ---------- */
   const main = $('#main');
+  main.addEventListener('click', e => {
+    const ops = e.target.closest('[data-site-ops]');
+    if (ops) { e.preventDefault(); window.SNC_SITEOPS.open(ops.dataset.siteOps); }
+  });
   main.addEventListener('input', e => { const f = e.target.closest('form[data-set]'); if (f) markDirty(f.dataset.set, true); });
   main.addEventListener('change', e => { const f = e.target.closest('form[data-set]'); if (f && !e.target.closest('[data-seo-page]')) markDirty(f.dataset.set, true); });
   main.addEventListener('click', e => {
@@ -619,7 +722,8 @@
       delete b.dataset.loading; $('.spinner', b)?.remove();
       const toggled = apply[id](f);
       markDirty(id, false); head();
-      if (toggled) { SNC.toast({ type: 'ok', title: site.enabled ? 'Сайт включён' : 'Сайт выключен' }); if (site.enabled && !K.blockReason(site)) K.rebuild(site); }
+      if (toggled) { window.SNC_SITEOPS.add({ section: 'general', object: `Сайт ${site.domain}`, op: site.enabled ? 'enable' : 'disable' }); SNC.toast({ type: 'ok', title: site.enabled ? 'Сайт включён' : 'Сайт выключен' }); if (site.enabled && !K.blockReason(site)) K.rebuild(site); }
+      else if (S.OPS_SECTIONS[id]) window.SNC_SITEOPS.add({ section: id, object: S.OPS_SECTIONS[id], op: 'change' });
       else changed('Настройки сайта сохранены');
       if (id === 'modules') render.modules();
     }, 700);

@@ -15,6 +15,8 @@
   const pid = Number(new URLSearchParams(location.search).get('page')) || 1;
   const page = S.sitePages.find(p => p.id === pid) || S.sitePages[0];
   const TYPES = Object.fromEntries(S.blockTypes.map(t => [t.type, t]));
+  // Вид страницы: у лендинга вместо текста — секции; меняется, только пока нет блоков (как в pageTypes.ts)
+  const KIND_LINES = { regular: 'Наименование, описание и текст со вставками: статьи, документы, разделы', landing: 'Собирается из секций: первый экран и промо-страницы' };
 
   // Блоки главной — из демо-данных; у остальных страниц — по числу блоков в списке
   const CYCLE = ['rich_text', 'documents', 'contacts', 'catalog'];
@@ -42,10 +44,22 @@
   /* ---------- Поля страницы ---------- */
   const form = $('#pg-form');
   const fill = () => {
-    $('#pg-slug').value = page.slug; $('#pg-title').value = page.title; $('#pg-status').value = page.status;
+    $('#pg-slug').value = page.slug; $('#pg-title').value = page.title; $('#pg-status').value = page.status; $('#pg-kind').value = page.kind || 'regular';
     $('#pg-seo-title').value = page.seoTitle || ''; $('#pg-seo-desc').value = page.seoDesc || ''; $('#pg-seo-og').value = page.seoOg || ''; $('#pg-seo-can').value = page.seoCanonical || '';
-    descLen();
+    descLen(); syncKind();
   };
+  const syncKind = () => {
+    const k = $('#pg-kind'), empty = !blocks.length;
+    k.disabled = !empty;
+    $('[data-pg-kind-hint]').textContent = empty ? KIND_LINES[k.value] : 'Вид меняется, только пока на странице нет блоков';
+    $('#pg-h-blocks').textContent = k.value === 'landing' ? 'Секции' : 'Блоки';
+    const richSec = $('#pg-rich-sec');
+    if (richSec) richSec.hidden = k.value === 'landing';
+    $('[data-block-add-label]').textContent = k.value === 'landing' ? 'Добавить секцию' : 'Добавить блок';
+    $('#dlg-bt-t').textContent = k.value === 'landing' ? 'Добавить секцию' : 'Добавить блок';
+    $('.dlg__sub', $('#dlg-block-type')).textContent = k.value === 'landing' ? 'Секции лендинга — из контракта builder-worker' : 'Типы блоков — из контракта builder-worker';
+  };
+  $('#pg-kind').addEventListener('change', () => { setDirty(true); syncKind(); });
   const descLen = () => { const n = $('#pg-seo-desc').value.trim().length; const el = $('[data-pg-desc-len]'); el.textContent = n ? `${n} из ~160 символов${n > 160 ? ' — поисковики обрежут' : ''}` : 'Пусто — общее описание сайта'; el.classList.toggle('len--over', n > 160); };
   let dirty = false;
   const setDirty = v => { dirty = v; $('.actionbar__note', form).hidden = !v; };
@@ -62,7 +76,7 @@
     btns.forEach(b => { b.dataset.loading = 'true'; b.insertAdjacentHTML('beforeend', '<span class="spinner" aria-hidden="true"></span>'); });
     setTimeout(() => { // TODO: PUT /admin/sites/:id/pages/:pageId
       btns.forEach(b => { delete b.dataset.loading; $('.spinner', b)?.remove(); });
-      Object.assign(page, { slug: slug.value, title: $('#pg-title').value.trim(), status: $('#pg-status').value, seoTitle: $('#pg-seo-title').value.trim(), seoDesc: $('#pg-seo-desc').value.trim(), seoOg: $('#pg-seo-og').value.trim(), seoCanonical: $('#pg-seo-can').value.trim(), updated: '20.10.2026 14:05' });
+      Object.assign(page, { slug: slug.value, title: $('#pg-title').value.trim(), kind: $('#pg-kind').value, status: $('#pg-status').value, seoTitle: $('#pg-seo-title').value.trim(), seoDesc: $('#pg-seo-desc').value.trim(), seoOg: $('#pg-seo-og').value.trim(), seoCanonical: $('#pg-seo-can').value.trim(), updated: '20.10.2026 14:05' });
       setDirty(false); head(); preview();
       const how = K.touched(site);
       SNC.toast({ type: 'ok', title: 'Страница сохранена', text: page.status === 'published' ? how : 'Черновик на сайте не виден' });
@@ -71,22 +85,59 @@
   });
   form.addEventListener('submit', e => { e.preventDefault(); save(); });
 
-  /* ---------- Предпросмотр: сохранённое состояние страницы ---------- */
+  /* ---------- Предпросмотр: рамка с сайтом и «Поиск и мессенджеры» (как в SitePagePreviewFrame) ---------- */
   const PREVIEW = { 1: '../../sncard/index.html', 2: '../../snc-service/index.html', 3: '../../zao-sncard/index.html' };
   const preview = () => {
     const why = !site.enabled ? 'Предпросмотра нет: сайт выключен и не собирается' : !K.home() ? 'Предпросмотра нет: у сайта нет опубликованной главной страницы, сайт не собирается' : '';
-    $('[data-pv-tip]').dataset.tip = why || 'Открыть сохранённую версию в новой вкладке';
+    $('[data-pv-tip]').dataset.tip = why || 'Собранный сайт в рамке и выдача по полям формы';
     $('[data-preview]').disabled = !!why;
   };
   preview();
+  const pvFrame = $('[data-pv-frame]'), pvIframe = $('[data-pv-iframe]');
+  const setDevice = d => {
+    pvFrame.style.width = d === 'mobile' ? '390px' : '100%';
+    $$('[data-pv-device]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvDevice === d)));
+    $('[data-pv-note]').textContent = d === 'mobile' ? 'Как на телефоне' : 'Как на компьютере';
+  };
+  const setMode = m => {
+    $('[data-pv-site]').hidden = m !== 'site';
+    $('[data-pv-search]').hidden = m !== 'search';
+    $$('[data-pv-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pvMode === m)));
+    if (m === 'search') buildSerp();
+  };
+  // Метки живых значений из данных считаются при сборке; в прототипе показываем их как есть
+  const resolveMarks = text => text.replace(/\{\{\s*([\w:.]+)\s*\}\}/g, (all, key) => (S.siteSettings.seo.description && key === 'meta.description' ? S.siteSettings.seo.description.slice(0, 60) + '…' : all));
+  const buildSerp = () => {
+    const suffix = S.siteSettings.seo.titleSuffix, defDesc = S.siteSettings.seo.description;
+    const title = ($('#pg-seo-title').value.trim() || `${$('#pg-title').value.trim()} — ${suffix}`).slice(0, 65);
+    const desc = resolveMarks($('#pg-seo-desc').value.trim() || defDesc).slice(0, 180);
+    const slug = $('#pg-slug').value.trim();
+    const host = `${site.domain}${slug ? `/${slug}` : ''}`;
+    $('[data-pv-search]').innerHTML = `
+      <div class="serp"><div class="serp__row"><span class="serp__fav" aria-hidden="true">С</span>
+        <span class="serp__url"><span class="serp__dom">${esc(site.domain)}</span><span class="serp__crumb">/${esc(slug || '— главная')}</span></span></div>
+        <div class="serp__title">${esc(title)}</div>
+        <div class="serp__desc">${esc(desc)}</div>
+        <div class="serp__meta mono">${esc(host)} · ${esc(page.status === 'published' ? 'в индексе' : 'черновик — в выдачу не попадёт')}</div></div>
+      <div class="pv__sep">Так ссылку покажут в мессенджере</div>
+      <div class="msg-card"><span class="msg-card__app" aria-hidden="true">С</span>
+        <div class="msg-card__bubble"><span class="msg-card__site">${esc(suffix)}</span>
+          <span class="msg-card__host mono">${esc(site.domain)}</span>
+          <b class="msg-card__title">${esc(title)}</b>
+          <span class="msg-card__desc">${esc(desc)}</span></div></div>`;
+  };
+  $('[data-pv-modes]').addEventListener('click', e => { const b = e.target.closest('[data-pv-mode]'); if (b) setMode(b.dataset.pvMode); });
+  $('[data-pv-search]').closest('.pv').addEventListener('click', e => { const b = e.target.closest('[data-pv-device]'); if (b) setDevice(b.dataset.pvDevice); });
   $('[data-preview]').addEventListener('click', async () => {
     if (dirty) {
-      if (!await SNC.confirm({ title: 'Несохранённые правки', sub: page.title, icon: 'i-eye', cta: 'Сохранить и открыть', items: ['Предпросмотр показывает сохранённое состояние страницы', 'Правки сохранятся, затем откроется предпросмотр'] })) return;
+      if (!await SNC.confirm({ title: 'Несохранённые правки', sub: page.title, icon: 'i-eye', cta: 'Сохранить и открыть', items: ['Сайт в рамке показывает сохранённую сборку', 'Правки сохранятся, затем откроется превью'] })) return;
       if (!await save()) return;
     }
-    if (orderDirty) SNC.toast({ type: 'warn', title: 'Порядок блоков не сохранён', text: 'В предпросмотре он будет прежним.' });
-    const w = window.open(PREVIEW[site.id] || PREVIEW[1], '_blank', 'noopener');
-    if (!w) SNC.toast({ type: 'warn', title: 'Браузер заблокировал новое окно', text: 'Разрешите всплывающие окна для этого адреса.' });
+    if (orderDirty) SNC.toast({ type: 'warn', title: 'Порядок блоков не сохранён', text: 'В превью он будет прежним.' });
+    $('[data-pv-sub]').textContent = `${page.title} · ${site.domain}`;
+    pvIframe.src = PREVIEW[site.id] || PREVIEW[1];
+    setDevice('desktop'); setMode('site');
+    SNC.dialog.open('dlg-pv');
   });
 
   /* ---------- Блоки ---------- */
@@ -179,11 +230,55 @@
       const ctl = type === 'textarea' ? `<textarea class="in" id="${id}"${r} style="min-height:96px">${esc(v)}</textarea>`
         : type === 'cat' ? `<select class="in" id="${id}"><option value="">Все темы</option>${S.newsCategories.map(c => `<option>${esc(c)}</option>`).join('')}</select>`
         : `<input class="in${type !== 'text' ? ' in--mono' : ''}" id="${id}"${r}${type === 'num' ? ` type="number" min="${min}" max="${max}"` : ''} value="${esc(v)}" autocomplete="off">`;
-      return `<div class="fld span-${type === 'num' || type === 'cat' ? 6 : 12}"><label class="fld__label" for="${id}">${esc(label)}${req ? ' <span class="fld__req" aria-hidden="true">*</span>' : ''}</label>${ctl}${type === 'num' ? `<span class="fld__hint">От ${min} до ${max}</span>` : ''}<span class="fld__err"></span></div>`;
+      // Вставки в текст: документ из справочника. Метки значений из данных вставлять нельзя —
+      // уже стоящие обновляются при сборке (в боевом SITE_VALUES_INSERT = false).
+      const insBar = key === 'html' ? `<div class="ins-bar"><span class="muted">Вставки:</span><button class="btn btn--outline btn--xs" type="button" data-doc-insert>${ico('i-file')}<span data-doc-label>Документ из справочника</span></button><button class="btn btn--ghost btn--xs" type="button" data-doc-remove hidden>${ico('i-x')}<span>Убрать ссылку на файл</span></button><span class="fld__hint">Значения из данных ({{метки}}), уже стоящие в тексте, обновляются при сборке; вставлять новые нельзя.</span></div>` : '';
+      return `<div class="fld span-${type === 'num' || type === 'cat' ? 6 : 12}"><label class="fld__label" for="${id}">${esc(label)}${req ? ' <span class="fld__req" aria-hidden="true">*</span>' : ''}</label>${ctl}${type === 'num' ? `<span class="fld__hint">От ${min} до ${max}</span>` : ''}<span class="fld__err"></span>${insBar}</div>`;
     }).join('');
     SNC.dialog.open('dlg-block');
+    syncDocBtns();
     requestAnimationFrame(() => $('input, textarea, select', bForm)?.focus());
   }
+
+  /* ---------- Вставка «Документ из справочника» (как в SiteDocumentInsert) ---------- */
+  const docOf = text => (text.match(/\[документ: ([^\]]+)\]/) || [])[1] || '';
+  const stripDoc = text => text.replace(/\s*\[документ: [^\]]+\]/g, '').replace(/\s+$/, '');
+  const syncDocBtns = () => {
+    const ta = $('textarea', bForm); if (!ta) return;
+    const has = !!docOf(ta.value);
+    $('[data-doc-label]', bForm).textContent = has ? 'Заменить документ' : 'Документ из справочника';
+    $('[data-doc-remove]', bForm).hidden = !has;
+  };
+  const docGroups = list => [...new Set(list.map(d => d.group).filter(Boolean))];
+  const drawDocList = () => {
+    const q = $('[data-doc-search]').value.trim().toLowerCase(), sec = $('[data-doc-section]').value;
+    const shown = S.catalog.documents.filter(d => (!sec || d.group === sec) && (!q || d.title.toLowerCase().includes(q)));
+    $('[data-doc-list]').innerHTML = shown.length ? shown.map(d => `<li><button class="docpick__row" type="button" data-doc="${d.id}"><span>${esc(d.title)}</span><small>${esc(d.group || 'Остальное')} · ${esc(d.fileUrl.split('/').pop())}</small></button></li>`).join('')
+      : '<li class="muted docpick__empty">Документов не найдено</li>';
+  };
+  const openDocInsert = () => {
+    const secs = docGroups(S.catalog.documents);
+    $('[data-doc-section]').innerHTML = '<option value="">Все разделы</option>' + secs.map(g => `<option>${esc(g)}</option>`).join('');
+    $('[data-doc-search]').value = '';
+    drawDocList();
+    SNC.dialog.open('dlg-doc-insert');
+  };
+  bForm.addEventListener('click', e => {
+    if (e.target.closest('[data-doc-insert]')) return openDocInsert();
+    if (e.target.closest('[data-doc-remove]')) { const ta = $('textarea', bForm); ta.value = stripDoc(ta.value); syncDocBtns(); ta.focus(); }
+  });
+  $('#dlg-doc-insert').addEventListener('input', e => { if (e.target.matches('[data-doc-search]')) drawDocList(); });
+  $('#dlg-doc-insert').addEventListener('change', e => { if (e.target.matches('[data-doc-section]')) drawDocList(); });
+  $('#dlg-doc-insert').addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) return SNC.dialog.close('dlg-doc-insert');
+    const b = e.target.closest('[data-doc]'); if (!b) return;
+    const d = S.catalog.documents.find(x => x.id === Number(b.dataset.doc));
+    const ta = $('textarea', bForm);
+    ta.value = (docOf(ta.value) ? stripDoc(ta.value) : ta.value.replace(/\s+$/, '')) + `\n[документ: ${d.title}]`;
+    syncDocBtns();
+    SNC.dialog.close('dlg-doc-insert');
+    ta.focus();
+  });
   bForm.addEventListener('submit', e => {
     e.preventDefault();
     if (!SNC.validate(bForm)) return;
@@ -196,6 +291,48 @@
     $(`[data-bid="${nb.id}"]`).classList.add('is-changed');
     $(`[data-bid="${nb.id}"]`).scrollIntoView({ block: 'nearest' });
   });
+
+  /* ---------- Rich-text + slash-команды (/) + переменные сайта (SncSlash / SncValue) ---------- */
+  (() => {
+    const ta = $('#pg-rich-text'), pv = $('#pg-rich-preview'), menu = $('#pg-slash-menu');
+    if (!ta || !pv) return;
+    const org0 = S.dirOrgs?.[0] || { name: 'ООО «Сибнефтекарт»', phones: [{ num: '8 800 250-05-34' }], emails: ['sncard@sncard.ru'] };
+    const VALS = {
+      'org.name': org0.name,
+      'org.phone': org0.phones?.[0]?.num || '8 800 250-05-34',
+      'org.email': org0.emails?.[0] || 'sncard@sncard.ru',
+      'stats.stations': String(S.catalog?.stations?.length || 48)
+    };
+    const renderPrev = () => {
+      const html = esc(ta.value)
+        .replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, k) => `<span class="st st--info mono" style="font-size:12px">${esc(VALS[k] || k)}</span>`)
+        .replace(/\[(документ|вставка): ([^\]]+)\]/g, (_, kind, label) => `<span class="st st--plain">${esc(kind)}: ${esc(label)}</span>`)
+        .replace(/\n/g, '<br>');
+      pv.innerHTML = html || '<span class="muted">Текст пуст</span>';
+    };
+    const insertAt = str => {
+      const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, a) + str + ta.value.slice(b);
+      ta.focus();
+      setDirty(true);
+      renderPrev();
+    };
+    ta.addEventListener('input', () => {
+      setDirty(true);
+      if (ta.value.slice(Math.max(0, ta.selectionStart - 1), ta.selectionStart) === '/') menu.hidden = false;
+      renderPrev();
+    });
+    $$('[data-rt-fmt]').forEach(b => b.addEventListener('click', () => insertAt((ta.value && !ta.value.endsWith('\n') ? '\n' : '') + b.dataset.rtFmt)));
+    $$('[data-rt-val]').forEach(b => b.addEventListener('click', () => insertAt(b.dataset.rtVal)));
+    $('[data-rt-slash]')?.addEventListener('click', () => { menu.hidden = !menu.hidden; });
+    $('#pg-slash-close')?.addEventListener('click', () => { menu.hidden = true; });
+    $$('[data-slash-ins]').forEach(b => b.addEventListener('click', () => {
+      if (ta.value.endsWith('/')) ta.value = ta.value.slice(0, -1);
+      insertAt('\n' + b.dataset.slashIns + '\n');
+      menu.hidden = true;
+    }));
+    renderPrev();
+  })();
 
   fill(); renderBlocks();
 })();

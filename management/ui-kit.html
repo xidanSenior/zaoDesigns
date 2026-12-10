@@ -127,7 +127,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.7h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.5 13.5a5 5 0 0 1 5.5-1M5 10.3a9.5 9.5 0 0 1 4-2M12.5 7.6a9.5 9.5 0 0 1 6.5 2.7M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-file" viewBox="0 0 48 48"><path d="M13 5h15l9 9v29H13zM28 5v9h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 36V22M18.5 27.5 24 22l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 2.5h7.5l4.5 4.5v14.5h-12zM14 2.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v-7M9.25 13.75 12 11l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -173,17 +173,17 @@
   <section class="kit-section" id="foundations" aria-labelledby="h-found">
     <div class="kit-head">
       <div><span class="kit-num">01</span><h2 id="h-found">Основы кабинета</h2>
-        <p>Палитра группы не меняется. Добавлены только статусные цвета и цвета серий графиков — без них рабочий интерфейс не читается. Статус всегда показывается знаком, цветом и подписью одновременно: форма знака читается и без цвета.</p></div>
+        <p>Палитра группы не меняется. Добавлены только статусные цвета и цвета серий графиков — без них рабочий интерфейс не читается. Статус читается заливкой под подписью: цвет закреплён за типом состояния, «нет данных» — единственный чип без цветной заливки.</p></div>
     </div>
 
     <div class="kit-block">
       <div class="kit-sub">Статусы <span class="kit-pv">новые токены</span></div>
       <div class="swatches">
-        <div class="swatch"><div class="swatch__chip"><span class="st st--ok">В сети</span></div><b>--st-ok</b><span>#1B7F45 · 5.2:1 · круг</span></div>
-        <div class="swatch"><div class="swatch__chip"><span class="st st--info">Идёт налив</span></div><b>--st-info</b><span>#2F6DAE · 5.4:1 · ромб</span></div>
-        <div class="swatch"><div class="swatch__chip"><span class="st st--warn">Нестабильно</span></div><b>--st-warn</b><span>#B26A00 · 4.6:1 · треугольник</span></div>
-        <div class="swatch"><div class="swatch__chip"><span class="st st--err">Проблемная</span></div><b>--st-err = --accent</b><span>#D32F2F · квадрат</span></div>
-        <div class="swatch"><div class="swatch__chip"><span class="st st--off">Не в сети</span></div><b>--st-off</b><span>#7A8795 · кольцо</span></div>
+        <div class="swatch"><div class="swatch__chip"><span class="st st--ok">В сети</span></div><b>--st-ok-chip / --st-ok-ink</b><span>#B9D9C6 · текст #115A2F 5.5:1</span></div>
+        <div class="swatch"><div class="swatch__chip"><span class="st st--info">Идёт налив</span></div><b>--st-info-chip / --st-info-ink</b><span>#B8CFEA · текст #1D4C74 5.6:1</span></div>
+        <div class="swatch"><div class="swatch__chip"><span class="st st--warn">Нестабильно</span></div><b>--st-warn-chip / --st-warn-ink</b><span>#EEDCBC · текст #8A5000 4.8:1</span></div>
+        <div class="swatch"><div class="swatch__chip"><span class="st st--err">Проблемная</span></div><b>--st-err-chip / --st-err-ink</b><span>#F2C8C8 · текст #A02018 5.1:1</span></div>
+        <div class="swatch"><div class="swatch__chip"><span class="st st--off">Не в сети</span></div><b>--st-off-chip / --st-off-ink</b><span>#CDD2D8 · текст #454F58 5.7:1</span></div>
       </div>
     </div>
 
@@ -195,7 +195,7 @@
         <div class="swatch"><div class="swatch__chip" style="background:var(--series-3)"></div><b>--series-3</b><span>#15876A</span></div>
         <div class="swatch"><div class="swatch__chip" style="background:var(--series-4)"></div><b>--series-4</b><span>#7657B0</span></div>
       </div>
-      <p class="kit-note">Худшая пара для дальтоников ΔE 8.6 (цель ≥ 8), все четыре ≥ 3:1 на белом. Порядок фиксирован: цвет закреплён за сущностью (вид топлива, статус заявки), а не за местом в рейтинге. Пятая и следующие серии сворачиваются в «Прочее». Если на графике статусы (например, группы заявок), берутся статусные цвета со знаками, а не серии; красный появляется только у ошибки.</p>
+      <p class="kit-note">Худшая пара для дальтоников ΔE 8.6 (цель ≥ 8), все четыре ≥ 3:1 на белом. Порядок фиксирован: цвет закреплён за сущностью (вид топлива, статус заявки), а не за местом в рейтинге. Пятая и следующие серии сворачиваются в «Прочее». Если на графике статусы (например, группы заявок), берутся статусные цвета, а не серии; красный появляется только у ошибки.</p>
     </div>
 
     <div class="kit-block">
@@ -389,8 +389,18 @@
   <section class="kit-section" id="status" aria-labelledby="h-st">
     <div class="kit-head">
       <div><span class="kit-num">04</span><h2 id="h-st">Статусы и живые данные</h2>
-        <p>Условные знаки вместо цветных плашек. Набор статусов — из словаря боевого приложения; каждому назначен один из пяти знаков по смыслу, а не по тексту.</p></div>
+        <p>Статус — цветной чип под тип состояния: без обводки и знаков, капс-mono 500, скругление 8px. Цвет закреплён за типом: зелёный — работает, синий — процесс, янтарный — внимание, красный — ошибка, серый — данных нет.</p></div>
       <span class="kit-pv">PrimeVue: Tag</span>
+    </div>
+    <div class="kit-block">
+      <div class="kit-sub">Типы состояний</div>
+      <div class="kit-row">
+        <span class="st st--ok">В сети</span>
+        <span class="st st--warn">Требует внимания</span>
+        <span class="st st--err">Проблемная</span>
+        <span class="st st--off">Не в сети</span>
+      </div>
+      <p class="kit-note">Заливка чипа = тип состояния; типы различимы и без чтения подписи. Серый — «нет данных». Текст на чипе — тёмный ink-оттенок того же типа, контраст ≥ 4.8:1; базовые токены --st-ok/--st-warn/--st-info/--st-err остаются цветами текста, иконок и графиков. Статус внутри текста — просто цветом типа, без плашки.</p>
     </div>
     <div class="kit-grid-2">
       <div class="kit-block">
@@ -419,12 +429,16 @@
     <div class="kit-block">
       <div class="kit-sub">Индикатор свежести данных</div>
       <div class="kit-row kit-row--center">
-        <span class="live"><span class="live__dot"></span>Обновлено 14:05:32</span>
+        <span class="live"><span class="live__dot"></span>Обновлено <span id="demo-live-time">14:05:32</span></span>
         <span class="live live--stale"><span class="live__dot"></span>Данные могут быть неактуальны</span>
         <span class="live live--off"><span class="live__dot"></span>Нет соединения</span>
-        <span class="st st--plain st--ok" style="font-weight:600">без рамки — внутри текста</span>
+        <span class="st st--plain st--ok">без плашки — цветом типа</span>
       </div>
-      <p class="kit-note">Пульс — единственная постоянная анимация в кабинете: он говорит, что данные идут. При потере соединения пульс останавливается и меняет знак. Изменившаяся ячейка таблицы коротко подсвечивается (.is-changed).</p>
+      <div class="kit-row kit-row--center">
+        <span class="mono" id="demo-live-val" style="font-size:13px">12 480,50 л</span>
+        <span class="kit-cap">значение приходит «по связи» раз в 4 с и подсвечивается (.is-changed)</span>
+      </div>
+      <p class="kit-note">Пульс — единственная постоянная анимация в кабинете: он говорит, что данные идут. Устаревшие данные — треугольник вместо пульса, потеря связи — кольцо, обе замены без анимации. Подсветка изменившегося значения гаснет за 1,6 с; при prefers-reduced-motion обе анимации отключаются.</p>
     </div>
   </section>
 
@@ -630,7 +644,7 @@
             <th scope="col" data-sort="text">Версия ПО</th>
             <th scope="col" class="num-cell" data-sort="num">Продажи за смену, ₽</th>
             <th scope="col" data-sort="num">На связи</th>
-            <th class="col-actions" scope="col"><span class="sr-only">Действия</span></th>
+            <th class="col-actions" scope="col">Действия</th>
           </tr></thead>
           <tbody id="demo-rows"></tbody>
         </table>
@@ -896,7 +910,7 @@
         <tr><td class="cell-main">Хлебные крошки</td><td class="mono">.crumbs</td><td class="mono">Breadcrumb</td><td class="wrap">Моноширинный шрифт</td></tr>
         <tr><td class="cell-main">Кнопки</td><td class="mono">.btn--sm/--xs, .icon-btn</td><td class="mono">Button</td><td class="wrap">rounded, size small; icon-only с aria-label</td></tr>
         <tr><td class="cell-main">Счётчик</td><td class="mono">.badge</td><td class="mono">OverlayBadge</td><td class="wrap"></td></tr>
-        <tr><td class="cell-main">Статус</td><td class="mono">.st--*</td><td class="mono">Tag</td><td class="wrap">Знак через ::before, один компонент StatusTag по ключу статуса</td></tr>
+        <tr><td class="cell-main">Статус</td><td class="mono">.st--*</td><td class="mono">Tag</td><td class="wrap">Заливка чипа по типу состояния (--st-*-chip/--st-*-ink), один компонент StatusTag по ключу статуса</td></tr>
         <tr><td class="cell-main">Поле</td><td class="mono">.fld + .in</td><td class="mono">InputText, Textarea, Message</td><td class="wrap">Подпись над полем; FloatLabel только на входе</td></tr>
         <tr><td class="cell-main">Select / multiselect</td><td class="mono">.sel[data-select]</td><td class="mono">Select, MultiSelect</td><td class="wrap">filter, display="chip", maxSelectedLabels=2</td></tr>
         <tr><td class="cell-main">Период</td><td class="mono">[data-datepicker]</td><td class="mono">DatePicker</td><td class="wrap">selectionMode="range" + слот с готовыми периодами</td></tr>
@@ -953,7 +967,7 @@
 <!-- ---------- Drawer ---------- -->
 <dialog class="drawer" id="drawer-req" aria-labelledby="drw-t">
   <div class="dlg__inner">
-    <div class="dlg__head"><div><h2 class="dlg__title" id="drw-t">Заявка <span class="mono">№ 58 214</span></h2><p class="dlg__sub"><span class="st st--err">Проблемная</span></p></div>
+    <div class="dlg__head"><div><h2 class="dlg__title" id="drw-t">Заявка <span class="mono">№ 58 214</span></h2><p class="dlg__sub"><span class="st st--plain st--err">Проблемная</span></p></div>
       <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="dlg__body">
       <dl class="row-detail__inner" style="padding:0;grid-template-columns:1fr 1fr">
@@ -1053,6 +1067,15 @@
       const c = cells[Math.floor(Math.random() * cells.length)];
       if (c && !c.closest('tr').querySelector('.st--off')) { c.textContent = 'только что'; c.dataset.v = '0'; c.classList.remove('is-changed'); void c.offsetWidth; c.classList.add('is-changed'); }
     }, 4000);
+
+    // Демо живого значения в секции 04
+    const liveVal = document.getElementById('demo-live-val');
+    if (liveVal) setInterval(() => {
+      liveVal.textContent = (11800 + Math.round(Math.random() * 1400)).toLocaleString('ru-RU') + ',50 л';
+      liveVal.classList.remove('is-changed'); void liveVal.offsetWidth; liveVal.classList.add('is-changed');
+    }, 4000);
+    const liveTime = document.getElementById('demo-live-time');
+    if (liveTime) setInterval(() => { liveTime.textContent = new Date().toLocaleTimeString('ru-RU'); }, 1000);
 
     // Формы в модалках
     const goods = document.getElementById('form-goods');

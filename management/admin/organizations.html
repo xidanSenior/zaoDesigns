@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../designs/styles.css">
   <link rel="stylesheet" href="../styles.css">
 </head>
-<!-- @tpl:registry — страница собрана tools/generate.mjs из data/registries.js; правьте описание, а не этот файл -->
+<!-- Ручная страница: не имеет маркера @tpl:registry, tools/generate.mjs обновляет только @sprite/@sidebar/@top -->
 <body class="app" data-product="admin">
 <!-- @sprite:start -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,7 +62,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.7h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.5 13.5a5 5 0 0 1 5.5-1M5 10.3a9.5 9.5 0 0 1 4-2M12.5 7.6a9.5 9.5 0 0 1 6.5 2.7M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-file" viewBox="0 0 48 48"><path d="M13 5h15l9 9v29H13zM28 5v9h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 36V22M18.5 27.5 24 22l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 2.5h7.5l4.5 4.5v14.5h-12zM14 2.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v-7M9.25 13.75 12 11l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -99,6 +99,7 @@
     <div class="sb__group">
       <span class="sb__title">Клиенты</span>
       <a class="sb__link" href="../admin/organizations.html" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-org"/></svg><span class="sb__label">Организации</span></a>
+      <a class="sb__link" href="../admin/contracts.html"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="sb__label">Договоры</span></a>
       <a class="sb__link" href="../admin/users.html"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span class="sb__label">Пользователи</span></a>
       <a class="sb__link" href="../admin/issuers.html"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><span class="sb__label">Эмитенты</span></a>
       <a class="sb__link" href="../admin/services.html"><svg class="ico" aria-hidden="true"><use href="#i-station"/></svg><span class="sb__label">Внешние ТО</span></a>
@@ -114,16 +115,18 @@
     </div>
     <div class="sb__group">
       <span class="sb__title">Сервис</span>
+      <a class="sb__link" href="../admin/integrations.html"><svg class="ico" aria-hidden="true"><use href="#i-copies"/></svg><span class="sb__label">Интеграции и API</span></a>
       <a class="sb__link" href="../admin/create-news.html"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg><span class="sb__label">Создание новости</span></a>
       <a class="sb__link" href="../admin/config.html"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg><span class="sb__label">Конфигурация</span></a>
     </div>
     <div class="sb__group">
       <span class="sb__title">Сайты</span>
       <a class="sb__link" href="../admin/sites.html"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span class="sb__label">Сайты</span></a>
+      <a class="sb__link" href="../admin/site-directories.html"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="sb__label">Справочники сайтов</span></a>
     </div>
   </nav>
   <div class="sb__foot">
-    <a class="sb__link" href="../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
+    <a class="sb__link" href="../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
     <button class="sb__link sb__collapse" type="button" data-sb-collapse aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg><span class="sb__label">Свернуть меню</span></button>
   </div>
 </aside>
@@ -148,7 +151,7 @@
   </div>
   <div class="top__right">
     <label class="gsearch"><span class="sr-only">Поиск по разделам</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="gsearch__input" type="search" placeholder="Поиск по разделам" data-gsearch list="gsearch-list" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></label>
-    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../azs/information.html"></option><option value="Активность ТО" data-href="../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../azs/requests.html"></option><option value="Статистика" data-href="../azs/statistic.html"></option><option value="Информация по смене" data-href="../office/shift.html"></option><option value="Точки обслуживания" data-href="../office/catalogue/service-points.html"></option><option value="Товары" data-href="../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../office/catalogue/shippers.html"></option><option value="Поставки ТМЦ" data-href="../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../office/analytics.html"></option><option value="Отчёты" data-href="../office/reports.html"></option><option value="Копии ЛК" data-href="../pa/copies.html"></option><option value="Организации" data-href="../admin/organizations.html"></option><option value="Пользователи" data-href="../admin/users.html"></option><option value="Эмитенты" data-href="../admin/issuers.html"></option><option value="Внешние ТО" data-href="../admin/services.html"></option><option value="Лицензии" data-href="../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../admin/app-update.html"></option><option value="Журнал изменений" data-href="../admin/change-log.html"></option><option value="Создание новости" data-href="../admin/create-news.html"></option><option value="Конфигурация" data-href="../admin/config.html"></option><option value="Сайты" data-href="../admin/sites.html"></option><option value="Главная" data-href="../dashboard.html"></option><option value="Профиль пользователя" data-href="../profile.html"></option><option value="Карточка организации" data-href="../admin/organization.html"></option><option value="Спецификация" data-href="../admin/specification.html"></option><option value="Сайт" data-href="../admin/site.html"></option><option value="Страница сайта" data-href="../admin/site-page.html"></option><option value="Привилегии пользователя" data-href="../admin/permissions.html"></option><option value="Документ" data-href="../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../404.html"></option></datalist>
+    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../azs/information.html"></option><option value="Активность ТО" data-href="../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../azs/requests.html"></option><option value="Статистика" data-href="../azs/statistic.html"></option><option value="Информация по смене" data-href="../office/shift.html"></option><option value="Точки обслуживания" data-href="../office/catalogue/service-points.html"></option><option value="Товары" data-href="../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../office/catalogue/shippers.html"></option><option value="Заявки на поставку ТМЦ" data-href="../office/warehouse/requests.html"></option><option value="Накладные ТМЦ" data-href="../office/warehouse/invoices.html"></option><option value="Поставки ТМЦ" data-href="../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../office/analytics.html"></option><option value="Отчёты" data-href="../office/reports.html"></option><option value="Копии ЛК" data-href="../pa/copies.html"></option><option value="Организации" data-href="../admin/organizations.html"></option><option value="Договоры" data-href="../admin/contracts.html"></option><option value="Пользователи" data-href="../admin/users.html"></option><option value="Эмитенты" data-href="../admin/issuers.html"></option><option value="Внешние ТО" data-href="../admin/services.html"></option><option value="Лицензии" data-href="../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../admin/app-update.html"></option><option value="Журнал изменений" data-href="../admin/change-log.html"></option><option value="Интеграции и API" data-href="../admin/integrations.html"></option><option value="Создание новости" data-href="../admin/create-news.html"></option><option value="Конфигурация" data-href="../admin/config.html"></option><option value="Сайты" data-href="../admin/sites.html"></option><option value="Справочники сайтов" data-href="../admin/site-directories.html"></option><option value="Главная" data-href="../dashboard.html"></option><option value="Профиль пользователя" data-href="../profile.html"></option><option value="Карточка организации" data-href="../admin/organization.html"></option><option value="Спецификация" data-href="../admin/specification.html"></option><option value="Привилегии пользователя" data-href="../admin/permissions.html"></option><option value="Документ" data-href="../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../404.html"></option></datalist>
     <div style="position:relative">
       <button class="icon-btn" type="button" data-pop="pop-notif" aria-expanded="false" aria-controls="pop-notif" aria-label="Уведомления, 3 новых"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge" aria-hidden="true">3</span></button>
       <div class="pop pop--right notif" id="pop-notif">
@@ -164,7 +167,7 @@
       <div class="pop pop--right" id="pop-user" style="min-width:230px">
         <div class="opts" role="menu" aria-label="Профиль">
           <a class="opt" role="menuitem" href="../profile.html"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Профиль</a>
-          <a class="opt" role="menuitem" href="../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
+          <a class="opt" role="menuitem" href="../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
           <div class="opt-sep" role="separator"></div>
           <a class="opt" role="menuitem" href="../index.html"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Выйти</a>
         </div>
@@ -177,115 +180,294 @@
       <div class="phead">
         <div>
           <h1 class="phead__title">Организации</h1>
-          <p class="phead__sub">Клиенты СНК: договоры, лицензии, ключи, пользователи и точки. Данные демонстрационные.</p>
+          <p class="phead__sub">Клиенты и партнёры СНК: сопровождение, сервисы, реквизиты и рабочие места. Данные демонстрационные.</p>
         </div>
         <div class="tblock" aria-label="Паспорт раздела">
           <div class="tblock__cell"><span class="tblock__k">Раздел</span><span class="tblock__v">АДМ-01</span></div>
-          <div class="tblock__cell"><span class="tblock__k">Записей</span><span class="tblock__v" data-reg-count>6</span></div>
           <div class="tblock__cell"><span class="tblock__k">Обновлено</span><span class="tblock__v">30.09.2026</span></div>
         </div>
         <div class="phead__actions">
-          <button class="btn btn--primary btn--sm" type="button" data-reg-create><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить организацию</span></button>
-          <button class="btn btn--outline btn--sm" type="button" data-reg-export><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span>Выгрузить в Excel</span></button>
+          <button class="btn btn--outline btn--sm" type="button" id="btn-adv"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Расширенный поиск</span></button>
+          <button class="btn btn--primary btn--sm" type="button" id="btn-create"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить организацию</span></button>
         </div>
       </div>
 
-      <section class="dt" data-table data-page-size="15" aria-label="Организации" id="reg-table">
-        <div class="dt__bar">
-          <label class="in-wrap"><span class="sr-only">Поиск по таблице</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" type="search" placeholder="Поиск" data-dt-search></label>
-          <div class="sel" data-select data-multi data-chips="1" data-placeholder="Все типы" style="width:210px" id="f-type" data-filter="type">
-            <button class="sel__btn" type="button" data-pop="lb-type" aria-expanded="false" aria-controls="lb-type" aria-label="Фильтр: все типы"><span class="sel__value"></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-            <div class="pop" id="lb-type" style="min-width:240px">
-              <div class="opts" role="listbox" aria-label="Все типы">
-                <div class="opt" role="option" data-value="Агент" aria-selected="false"><span class="opt__text">Агент</span></div>
-                <div class="opt" role="option" data-value="Партнёр" aria-selected="false"><span class="opt__text">Партнёр</span></div>
-                <div class="opt" role="option" data-value="Продавец" aria-selected="false"><span class="opt__text">Продавец</span></div>
-                <div class="opt" role="option" data-value="Сервис" aria-selected="false"><span class="opt__text">Сервис</span></div>
-              </div>
-              <div class="opts__foot"><button class="btn btn--ghost btn--xs" type="button" data-clear>Сбросить</button><button class="btn btn--ghost btn--xs" type="button" data-all>Выбрать все</button></div>
+      <section class="dt" data-table data-page-size="15" aria-label="Организации" id="org-table" data-tab="clients">
+        <div class="dt__bar" style="flex-wrap:wrap">
+          <div id="org-tabs" style="display:flex;gap:8px">
+            <div class="seg" role="group" aria-label="Организации-клиенты">
+              <button class="seg__btn" type="button" data-tab="clients" aria-pressed="true" data-tip="Агенты и продавцы">Клиенты</button>
+              <button class="seg__btn" type="button" data-tab="agents" aria-pressed="false">Агенты</button>
+              <button class="seg__btn" type="button" data-tab="sellers" aria-pressed="false">Продавцы</button>
+            </div>
+            <div class="seg" role="group" aria-label="Организации-партнёры">
+              <button class="seg__btn" type="button" data-tab="partners" aria-pressed="false">Партнёры</button>
             </div>
           </div>
-          <button class="btn btn--ghost btn--xs" type="button" data-reset-filters hidden>Сбросить фильтры</button>
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <label class="sw"><input type="checkbox" id="f-visible" aria-label="Только видимые"><span class="sw__track"></span></label>
+            <span>Только видимые</span>
+          </span>
           <span class="dt__spacer"></span>
+          <span class="mono muted" style="font-size:12px;white-space:nowrap">Найдено: <b id="org-count">0</b></span>
+          <label class="in-wrap"><span class="sr-only">Поиск по наименованию</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" type="search" placeholder="Поиск по наименованию" data-dt-search></label>
           <div class="seg" role="group" aria-label="Плотность строк" data-dt-density>
             <button class="seg__btn" type="button" aria-pressed="true" data-density="normal">Обычно</button>
             <button class="seg__btn" type="button" aria-pressed="false" data-density="compact">Плотно</button>
           </div>
         </div>
-        <div class="dt__bulk" hidden>
-          <span class="mono" data-dt-count>Выбрано: 0</span>
-          <button class="btn btn--outline btn--xs" type="button" data-reg-export-selected><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span>Выгрузить выбранные</span></button>
-          <button class="btn btn--danger btn--xs" type="button" data-reg-delete-selected><span>Удалить</span></button>
-          <button class="btn btn--ghost btn--xs" type="button" data-dt-clear style="margin-left:auto">Снять выбор</button>
-        </div>
-        <div class="dt__scroll" style="--dt-max-h:calc(100svh - 240px)">
+        <div class="dt__scroll" style="--dt-max-h:calc(100svh - 250px)">
           <table class="table table--pin">
-            <caption class="sr-only">Организации (демо-данные). Столбцы сортируются.</caption>
+            <caption class="sr-only">Организации (демо-данные). Сортируются наименование, тип, сопровождение, сервисы и комментарий; у клиентов колонки обновлений и видимости, у партнёров — упрощённый набор.</caption>
             <thead><tr>
-              <th class="col-check" scope="col"><label class="cb"><input type="checkbox" aria-label="Выбрать все на странице"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></th>
-              <th scope="col" data-sort="text">Организация</th>
-              <th scope="col" data-sort="text">Тип</th>
-              <th scope="col" class="num-cell" data-sort="num">Точек</th>
-              <th scope="col" class="num-cell" data-sort="num">Пользователей</th>
-              <th scope="col" class="num-cell" data-sort="num">Договоров</th>
-              <th scope="col" class="num-cell" data-sort="num">Лицензий</th>
-              <th scope="col" data-sort="text">Состояние</th>
-              <th class="col-actions" scope="col"><span class="sr-only">Действия</span></th>
+              <th scope="col" data-sort="text">Наименование</th>
+              <th scope="col" class="c-client" data-sort="text">Тип</th>
+              <th scope="col" class="c-client" data-sort="text">Сопровождение до</th>
+              <th scope="col" class="c-client" data-sort="text">Сервисы</th>
+              <th scope="col" data-sort="text">Комментарий</th>
+              <th scope="col" class="c-client">Обновление ПО</th>
+              <th scope="col" class="c-client">Обновление лицензий</th>
+              <th scope="col" class="c-client">NATS</th>
+              <th scope="col" class="c-client">Видимость</th>
+              <th class="col-actions" scope="col">Действия</th>
             </tr></thead>
-            <tbody>
-<tr data-id="1" data-f-type="Агент" data-row="{&quot;name&quot;:&quot;ООО «Демо-Ойл»&quot;,&quot;type&quot;:&quot;Агент&quot;,&quot;inn&quot;:&quot;7017000001&quot;,&quot;id&quot;:1}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ООО «Демо-Ойл»"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ООО «Демо-Ойл»"><a href="organization.html?org=1">ООО «Демо-Ойл»</a><span class="cell-sub mono">7017000001</span></td><td data-v="Агент">Агент</td><td class="num-cell" data-v="12">12</td><td class="num-cell" data-v="5">5</td><td class="num-cell" data-v="3">3</td><td class="num-cell" data-v="23">23</td><td data-v="Обслуживается"><span class="st st--ok">Обслуживается</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ООО «Демо-Ойл»"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="2" data-f-type="Продавец" data-row="{&quot;name&quot;:&quot;ООО «Пример-Трейд»&quot;,&quot;type&quot;:&quot;Продавец&quot;,&quot;inn&quot;:&quot;7017000002&quot;,&quot;id&quot;:2}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ООО «Пример-Трейд»"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ООО «Пример-Трейд»"><a href="organization.html?org=2">ООО «Пример-Трейд»</a><span class="cell-sub mono">7017000002</span></td><td data-v="Продавец">Продавец</td><td class="num-cell" data-v="12">12</td><td class="num-cell" data-v="5">5</td><td class="num-cell" data-v="1">1</td><td class="num-cell" data-v="26">26</td><td data-v="Обслуживается"><span class="st st--ok">Обслуживается</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ООО «Пример-Трейд»"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="3" data-f-type="Агент" data-row="{&quot;name&quot;:&quot;АО «Тестовая сеть»&quot;,&quot;type&quot;:&quot;Агент&quot;,&quot;inn&quot;:&quot;7017000003&quot;,&quot;id&quot;:3}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: АО «Тестовая сеть»"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="АО «Тестовая сеть»"><a href="organization.html?org=3">АО «Тестовая сеть»</a><span class="cell-sub mono">7017000003</span></td><td data-v="Агент">Агент</td><td class="num-cell" data-v="12">12</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="1">1</td><td class="num-cell" data-v="28">28</td><td data-v="Обслуживается"><span class="st st--ok">Обслуживается</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: АО «Тестовая сеть»"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="4" data-f-type="Продавец" data-row="{&quot;name&quot;:&quot;ИП Образцов&quot;,&quot;type&quot;:&quot;Продавец&quot;,&quot;inn&quot;:&quot;7017000004&quot;,&quot;id&quot;:4}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ИП Образцов"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ИП Образцов"><a href="organization.html?org=4">ИП Образцов</a><span class="cell-sub mono">7017000004</span></td><td data-v="Продавец">Продавец</td><td class="num-cell" data-v="12">12</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="1">1</td><td class="num-cell" data-v="19">19</td><td data-v="Обслуживается"><span class="st st--ok">Обслуживается</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ИП Образцов"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="5" data-f-type="Партнёр" data-row="{&quot;name&quot;:&quot;ООО «Демо-Заправка»&quot;,&quot;type&quot;:&quot;Партнёр&quot;,&quot;inn&quot;:&quot;7017000005&quot;,&quot;id&quot;:5}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ООО «Демо-Заправка»"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ООО «Демо-Заправка»"><a href="organization.html?org=5">ООО «Демо-Заправка»</a><span class="cell-sub mono">7017000005</span></td><td data-v="Партнёр">Партнёр</td><td class="num-cell" data-v="0">0</td><td class="num-cell" data-v="0">0</td><td class="num-cell" data-v="0">0</td><td class="num-cell" data-v="0">0</td><td data-v="Обслуживается"><span class="st st--ok">Обслуживается</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ООО «Демо-Заправка»"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="6" data-f-type="Сервис" data-row="{&quot;name&quot;:&quot;ООО «Пример-Pay»&quot;,&quot;type&quot;:&quot;Сервис&quot;,&quot;inn&quot;:&quot;7017000006&quot;,&quot;id&quot;:6}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ООО «Пример-Pay»"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ООО «Пример-Pay»"><a href="catalogues.html">ООО «Пример-Pay»</a><span class="cell-sub mono">7017000006</span></td><td data-v="Сервис">Сервис</td><td class="num-cell" data-v="0">0</td><td class="num-cell" data-v="0">0</td><td class="num-cell" data-v="0">0</td><td class="num-cell" data-v="0">0</td><td data-v="Обслуживается"><span class="st st--ok">Обслуживается</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ООО «Пример-Pay»"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-            </tbody>
+            <tbody id="org-body"></tbody>
           </table>
         </div>
         <div class="pager"></div>
-        <template data-row-menu-tpl>
-          <div class="opts" role="menu" aria-label="Действия">
-            <button class="opt" role="menuitem" type="button" data-action="edit"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>Редактировать</button>
-            <button class="opt" role="menuitem" type="button" data-action="copy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Скопировать название</button>
+        <template data-row-menu-tpl="org">
+          <div class="opts" role="menu" aria-label="Действия с организацией">
+            <button class="opt" role="menuitem" type="button" data-action="history"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>История операций</button>
+            <button class="opt m-client" role="menuitem" type="button" data-action="info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Информация</button>
+            <button class="opt m-client" role="menuitem" type="button" data-action="upd"><svg class="ico" aria-hidden="true"><use href="#i-update"/></svg>Управление обновлениями</button>
+            <button class="opt m-client" role="menuitem" type="button" data-action="svc"><svg class="ico" aria-hidden="true"><use href="#i-station"/></svg>Сервисы партнеров</button>
+            <button class="opt m-partner" role="menuitem" type="button" data-action="quota"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Квоты по клиентам</button>
+            <button class="opt m-client" role="menuitem" type="button" data-action="fuel"><svg class="ico" aria-hidden="true"><use href="#i-fuel"/></svg>Перекодировка топлива</button>
+            <button class="opt m-client" role="menuitem" type="button" data-action="users"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Пользователи</button>
             <div class="opt-sep" role="separator"></div>
+            <button class="opt m-client" role="menuitem" type="button" data-action="nk"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Файл .nk (настройки NATS)</button>
+            <button class="opt m-client" role="menuitem" type="button" data-action="man"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Файл .man (внешние ТО)</button>
+            <div class="opt-sep" role="separator"></div>
+            <button class="opt" role="menuitem" type="button" data-action="edit"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>Редактировать</button>
             <button class="opt opt--danger" role="menuitem" type="button" data-action="delete"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Удалить</button>
           </div>
         </template>
+        <template data-row-menu-tpl="places">
+          <div class="opts" role="menu" aria-label="Рабочие места">
+            <button class="opt" role="menuitem" type="button" data-action="azs"><svg class="ico" aria-hidden="true"><use href="#i-station"/></svg>Точки обслуживания</button>
+            <button class="opt" role="menuitem" type="button" data-action="soft"><svg class="ico" aria-hidden="true"><use href="#i-monitor"/></svg>Офисное ПО</button>
+            <button class="opt" role="menuitem" type="button" data-action="ext"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Внешние ТО</button>
+          </div>
+        </template>
       </section>
-      <script type="application/json" id="reg-def">{"noun":"Организация","title":"Организации","create":{"title":"Новая организация","open":null,"fields":[{"key":"name","type":"text"},{"key":"type","type":"select"},{"key":"inn","type":"mono"},{"key":"email","type":"email"}]},"columns":[{"key":"name","title":"Организация","type":"main","sub":"inn"},{"key":"type","title":"Тип","type":"text"},{"key":"stations","title":"Точек","type":"num"},{"key":"users","title":"Пользователей","type":"num"},{"key":"contracts","title":"Договоров","type":"num"},{"key":"licenses","title":"Лицензий","type":"num"},{"key":"state","title":"Состояние","type":"status"}],"filters":[{"key":"type","title":"Все типы"}],"select":true,"menu":true,"formKeys":["name","type","inn","email"]}</script>
     </main>
   </div>
 </div>
 
-<dialog class="dlg" id="dlg-reg" aria-labelledby="dlg-reg-t" data-static>
-  <form class="dlg__inner" method="dialog" novalidate id="form-reg">
-    <div class="dlg__head"><div><h2 class="dlg__title" id="dlg-reg-t">Новая организация</h2><p class="dlg__sub">Организации</p></div>
-      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="dlg__body"><div class="form-grid">
-      <div class="fld span-8"><label class="fld__label" for="ff-name">Название <span class="fld__req" aria-hidden="true">*</span></label><input class="in" id="ff-name" name="name" type="text" required autocomplete="off"><span class="fld__err"></span></div>
-      <div class="fld span-4"><label class="fld__label" for="ff-type">Тип <span class="fld__req" aria-hidden="true">*</span></label><select class="in" id="ff-type" name="type" required><option value="">Выберите</option><option>Агент</option><option>Продавец</option><option>Сервис</option><option>Партнёр</option></select><span class="fld__err"></span></div>
-      <div class="fld span-6"><label class="fld__label" for="ff-inn">ИНН <span class="fld__req" aria-hidden="true">*</span></label><input class="in in--mono" id="ff-inn" name="inn" type="text" required pattern="[0-9]{10}|[0-9]{12}" data-err="ИНН — 10 или 12 цифр" autocomplete="off"><span class="fld__err"></span></div>
-      <div class="fld span-6"><label class="fld__label" for="ff-email">E-mail для уведомлений</label><input class="in" id="ff-email" name="email" type="email" autocomplete="off"><span class="fld__err"></span></div>
-    </div></div>
-    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close>Отмена</button><button class="btn btn--primary btn--sm" type="submit"><span data-reg-submit>Сохранить</span></button></div>
-  </form>
-</dialog>
-<dialog class="dlg dlg--sm" id="dlg-reg-del" role="alertdialog" aria-labelledby="dlg-del-t" aria-describedby="dlg-del-d">
-  <form class="dlg__inner" method="dialog" novalidate id="form-reg-del">
+<dialog class="dlg dlg--sm" id="dlg-cmt" role="alertdialog" aria-labelledby="dlg-cmt-t" aria-describedby="dlg-cmt-d">
+  <form class="dlg__inner" method="dialog" novalidate id="form-cmt">
     <div class="dlg__head" style="border-bottom:0;padding-bottom:0">
-      <span class="confirm__ico"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span>
-      <div><h2 class="dlg__title" id="dlg-del-t">Удалить?</h2><p class="dlg__sub" id="dlg-del-d" data-del-who></p></div>
+      <span class="confirm__ico" id="dlg-cmt-ico"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg></span>
+      <div><h2 class="dlg__title" id="dlg-cmt-t">Подтвердите действие</h2><p class="dlg__sub" id="dlg-cmt-d"></p></div>
       <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <div class="dlg__body"><div class="consequences"><span class="consequences__title">Что произойдёт</span><ul>
-      <li>Запись пропадёт из раздела «Организации» и из выпадающих списков</li>
-      <li>Документы и отчёты, где она уже использована, не изменятся</li>
-      <li>Сразу после удаления его можно отменить</li></ul></div></div>
-    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close data-autofocus>Отмена</button><button class="btn btn--primary btn--sm" type="submit"><span data-del-cta>Удалить</span></button></div>
+    <div class="dlg__body">
+      <div class="fld"><label class="fld__label" for="cmt-text">Комментарий к операции <span class="fld__req" aria-hidden="true">*</span></label>
+        <textarea class="in" id="cmt-text" rows="3" maxlength="1000" required></textarea><span class="fld__err"></span>
+        <p class="fld__hint" id="cmt-hint">Комментарий попадёт в историю операций (до 1000 символов).</p></div>
+    </div>
+    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close data-autofocus>Отмена</button><button class="btn btn--primary btn--sm" type="submit" id="cmt-cta">Подтвердить</button></div>
   </form>
 </dialog>
-<script src="../js/cells.js"></script>
+
+<dialog class="dlg dlg--lg" id="dlg-hist" aria-labelledby="hist-t">
+  <div class="dlg__inner">
+    <div class="dlg__head"><div><h2 class="dlg__title" id="hist-t">История операций</h2><p class="dlg__sub">Изменения организации с комментариями исполнителей</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dlg__body"><div class="dt__scroll" style="--dt-max-h:55svh">
+      <table class="table">
+        <caption class="sr-only">История операций организации</caption>
+        <thead><tr><th scope="col">Дата</th><th scope="col">Тип</th><th scope="col">Изменения</th><th scope="col">Комментарий</th><th scope="col">Пользователь</th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div></div>
+    <div class="dlg__foot"><button class="btn btn--outline btn--sm" type="button" data-close>Закрыть</button></div>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg--lg" id="dlg-adv" aria-labelledby="adv-t">
+  <div class="dlg__inner">
+    <div class="dlg__head"><div><h2 class="dlg__title" id="adv-t">Расширенный поиск</h2><p class="dlg__sub">Найти организацию по Hasp-ключу, лицензии или коду ТО</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dlg__body">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px">
+        <div style="min-width:0">
+          <div data-adv-block="hasp">
+            <div style="display:flex;gap:10px;margin-bottom:10px">
+              <label class="in-wrap" style="flex:1"><span class="sr-only">Номер Hasp-ключа</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" type="search" id="adv-q" placeholder="Введите строку для поиска" autocomplete="off"></label>
+              <button class="icon-btn" type="button" id="adv-q-btn" aria-label="Поиск" disabled><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+            </div>
+            <div class="dt__scroll" style="--dt-max-h:300px"><table class="table">
+              <thead><tr><th scope="col">Номер</th><th scope="col">Состояние</th><th scope="col">Организация</th><th scope="col">Расположение</th></tr></thead>
+              <tbody id="adv-hasp-t"></tbody>
+            </table></div>
+            <p class="fld__hint" id="adv-hasp-hint" hidden>Отображены первые 10 записей</p>
+          </div>
+          <div data-adv-block="lic" hidden>
+            <div class="fld" style="margin-bottom:10px"><label class="fld__label" for="adv-lic-sel">Лицензия</label>
+              <select class="in" id="adv-lic-sel"><option value="">Выберите лицензию</option></select></div>
+            <label class="in-wrap" style="margin-bottom:10px"><span class="sr-only">Поиск по организации</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" type="search" id="adv-lic-q" placeholder="Поиск..." disabled autocomplete="off"></label>
+            <div class="dt__scroll" style="--dt-max-h:300px"><table class="table">
+              <thead><tr><th scope="col">Организация</th><th scope="col" class="num-cell">Итого</th><th scope="col" class="num-cell">Использовано</th><th scope="col" class="num-cell">Доступно</th></tr></thead>
+              <tbody id="adv-lic-t"></tbody>
+            </table></div>
+          </div>
+          <div data-adv-block="to" hidden>
+            <div style="display:flex;gap:10px;margin-bottom:10px">
+              <label class="in-wrap" style="flex:1"><span class="sr-only">Код ТО у эмитента</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" id="adv-to" inputmode="numeric" placeholder="Код ТО у эмитента" autocomplete="off"></label>
+              <button class="icon-btn" type="button" id="adv-to-btn" aria-label="Поиск" disabled><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+              <select class="in" id="adv-issuer" style="flex:1" disabled aria-label="Эмитент"><option value="">Эмитент</option></select>
+            </div>
+            <div class="dt__scroll" style="--dt-max-h:300px"><table class="table">
+              <thead><tr><th scope="col">Организация</th></tr></thead>
+              <tbody id="adv-to-t"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div style="display:grid;gap:20px;align-content:start;border-left:1px solid var(--border);padding-left:24px">
+          <div>
+            <b style="display:block;margin-bottom:12px">Параметры поиска</b>
+            <div style="display:grid;gap:12px">
+              <label class="radio"><input type="radio" name="adv-mode" value="hasp" checked><span class="radio__dot"></span>Номер Hasp-ключа</label>
+              <label class="radio"><input type="radio" name="adv-mode" value="lic"><span class="radio__dot"></span>Название лицензии</label>
+              <label class="radio"><input type="radio" name="adv-mode" value="to"><span class="radio__dot"></span>Код ТО у эмитента</label>
+            </div>
+          </div>
+          <div>
+            <b style="display:block;margin-bottom:12px">Переход к результатам</b>
+            <div id="adv-results" style="display:grid;gap:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close>Закрыть</button><button class="btn btn--primary btn--sm" type="button" id="adv-go" disabled>Перейти</button></div>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg--sm" id="dlg-partner" aria-labelledby="dlg-partner-t">
+  <form class="dlg__inner" novalidate id="form-partner">
+    <div class="dlg__head"><div><h2 class="dlg__title" id="dlg-partner-t">Редактировать сервис</h2><p class="dlg__sub" id="dlg-partner-sub"></p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dlg__body" style="display:grid;gap:14px">
+      <div class="fld"><label class="fld__label" for="pt-name">Сервис</label>
+        <input class="in" id="pt-name" readonly></div>
+      <div class="fld"><label class="fld__label" for="pt-key">API Key <span class="fld__req" aria-hidden="true">*</span></label>
+        <div style="display:flex;gap:8px">
+          <input class="in in--mono" id="pt-key" required autocomplete="off" style="flex:1">
+          <button class="icon-btn" type="button" id="pt-copy" data-tip="Скопировать" aria-label="Скопировать ключ"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+        </div>
+        <p class="fld__hint">Единый ключ для всех клиентов сервиса.</p><span class="fld__err"></span></div>
+      <div class="fld"><label class="fld__label" for="pt-comment">Комментарий</label>
+        <textarea class="in" id="pt-comment" rows="3" maxlength="1000"></textarea>
+        <p class="fld__hint">Комментарий попадёт в историю операций (до 1000 символов).</p></div>
+    </div>
+    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close>Отмена</button><button class="btn btn--primary btn--sm" type="submit" id="pt-save">Редактировать</button></div>
+  </form>
+</dialog>
+
+<dialog class="dlg dlg--lg" id="dlg-org" aria-labelledby="dlg-org-t">
+  <form class="dlg__inner" novalidate id="form-org">
+    <div class="dlg__head"><div><h2 class="dlg__title" id="dlg-org-t">Добавить организацию</h2><p class="dlg__sub" id="dlg-org-sub">Новая запись в списке организаций</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dlg__body">
+      <p class="dlg__sub" id="org-preview" style="margin-bottom:12px"></p>
+      <div class="form-grid">
+        <div class="span-6" style="display:grid;gap:12px;align-content:start">
+          <div class="fld"><label class="fld__label" for="fo-issuerId">Эмитент</label>
+            <select class="in" id="fo-issuerId" name="issuerId"><option value="">Не выбран</option></select>
+            <p class="fld__hint">Эмитент назначает номера ТО; при редактировании не меняется.</p><span class="fld__err"></span></div>
+          <div class="fld"><label class="fld__label" for="fo-type">Тип <span class="fld__req" aria-hidden="true">*</span></label>
+            <select class="in" id="fo-type" name="type" required><option>Агент</option><option>Продавец</option><option>Партнёр</option></select>
+            <p class="fld__hint">Тип «Сервис» назначается в разделе «Внешние ТО».</p><span class="fld__err"></span></div>
+          <div class="fld"><label class="fld__label" for="fo-currency">Валюта</label>
+            <select class="in" id="fo-currency" name="currency"><option value="RUB">Рубль (RUB)</option></select></div>
+          <div class="fld"><label class="fld__label" for="fo-opf">ОПФ</label>
+            <select class="in" id="fo-opf" name="opf"><option>ООО</option><option>АО</option><option>ИП</option></select>
+            <p class="fld__hint">У ИП не заполняется КПП.</p></div>
+          <div class="fld"><label class="fld__label" for="fo-number">Номер ПЦ</label>
+            <input class="in in--mono" id="fo-number" name="number" type="text" autocomplete="off">
+            <p class="fld__hint">Показывается в предпросмотре и в списках клиентов эмитента.</p></div>
+          <div class="fld"><label class="fld__label" for="fo-short">Сокращенное наименование <span class="fld__req" aria-hidden="true">*</span></label>
+            <input class="in" id="fo-short" name="short" type="text" required autocomplete="off"><span class="fld__err"></span></div>
+          <div class="fld"><label class="fld__label" for="fo-full">Полное наименование <span class="fld__req" aria-hidden="true">*</span></label>
+            <input class="in" id="fo-full" name="full" type="text" required autocomplete="off"><span class="fld__err"></span></div>
+        </div>
+        <div class="span-6" style="display:grid;gap:12px;align-content:start">
+          <div class="fld"><label class="fld__label" for="fo-inn">ИНН <span class="fld__req" aria-hidden="true">*</span></label>
+            <div style="display:flex;gap:8px">
+              <input class="in in--mono" id="fo-inn" name="inn" type="text" required pattern="[0-9]{10}|[0-9]{12}" data-err="ИНН — 10 или 12 цифр" autocomplete="off" style="flex:1">
+              <button class="btn btn--outline btn--sm" type="button" id="da-fill">Заполнить</button>
+            </div>
+            <p class="fld__hint">Заполнение реквизитов по ИНН из ЕГРЮЛ/ЕГРИП (демо).</p><span class="fld__err"></span></div>
+          <div class="fld" id="da-warn" hidden><div class="banner banner--warn"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg><div class="banner__text">Организация в процессе ликвидации<small>Проверьте статус в ЕГРЮЛ перед заключением договоров.</small></div></div></div>
+          <div class="fld"><label class="fld__label" for="fo-ogrn">ОГРН</label>
+            <input class="in in--mono" id="fo-ogrn" name="ogrn" type="text" pattern="[0-9]{13}|[0-9]{15}" data-err="ОГРН — 13 или 15 цифр" autocomplete="off"><span class="fld__err"></span></div>
+          <div class="fld" id="fld-kpp"><label class="fld__label" for="fo-kpp">КПП</label>
+            <input class="in in--mono" id="fo-kpp" name="kpp" type="text" pattern="[0-9]{9}" data-err="КПП — 9 цифр" autocomplete="off"><span class="fld__err"></span></div>
+          <div class="fld"><label class="fld__label" for="fo-email">Email</label>
+            <input class="in" id="fo-email" name="email" type="email" maxlength="254" autocomplete="off"><span class="fld__err"></span></div>
+          <div class="fld"><label class="fld__label" for="fo-phone">Телефон</label>
+            <input class="in" id="fo-phone" name="phone" type="tel" autocomplete="off"></div>
+          <fieldset class="fld" style="border:0;padding:0;margin:0"><legend class="fld__label">Юридический адрес</legend>
+            <div style="display:grid;gap:10px;margin-top:10px">
+              <input class="in" id="fo-country" name="country" type="text" required value="Россия" placeholder="Страна *" aria-label="Страна" autocomplete="off">
+              <input class="in" id="fo-region" name="region" type="text" placeholder="Регион" aria-label="Регион" autocomplete="off">
+              <input class="in" id="fo-city" name="city" type="text" required placeholder="Город *" aria-label="Город" autocomplete="off">
+              <input class="in" id="fo-street" name="street" type="text" required placeholder="Улица *" aria-label="Улица" autocomplete="off">
+              <div style="display:flex;gap:10px">
+                <input class="in" id="fo-house" name="house" type="text" required placeholder="Дом *" aria-label="Дом" autocomplete="off" style="width:100px">
+                <input class="in" id="fo-index" name="index" type="text" placeholder="Индекс" aria-label="Индекс" autocomplete="off">
+              </div>
+            </div><span class="fld__err"></span></fieldset>
+          <div class="fld"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+            <span class="cb"><input type="checkbox" id="fo-factSame" name="factSame" checked><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></span>
+            Фактический адрес совпадает с юридическим</label></div>
+          <fieldset class="fld" id="fact-block" hidden><legend class="fld__label">Фактический адрес</legend>
+            <div style="display:grid;gap:10px;margin-top:10px">
+              <input class="in" id="fo-fcountry" name="fcountry" type="text" placeholder="Страна" aria-label="Фактически: страна" autocomplete="off">
+              <input class="in" id="fo-fregion" name="fregion" type="text" placeholder="Регион" aria-label="Фактически: регион" autocomplete="off">
+              <input class="in" id="fo-fcity" name="fcity" type="text" placeholder="Город" aria-label="Фактически: город" autocomplete="off">
+              <input class="in" id="fo-fstreet" name="fstreet" type="text" placeholder="Улица" aria-label="Фактически: улица" autocomplete="off">
+              <div style="display:flex;gap:10px">
+                <input class="in" id="fo-fhouse" name="fhouse" type="text" placeholder="Дом" aria-label="Фактически: дом" autocomplete="off" style="width:100px">
+                <input class="in" id="fo-findex" name="findex" type="text" placeholder="Индекс" aria-label="Фактически: индекс" autocomplete="off">
+              </div>
+            </div></fieldset>
+        </div>
+        <div class="span-12">
+          <div class="banner banner--info" style="margin-bottom:12px"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="banner__text">Автоматическая генерация договоров и спецификаций невозможна без этих данных.<small>Банковские реквизиты и данные подписанта используются в шаблонах документов.</small></div></div>
+          <div class="form-grid">
+            <div class="fld span-4"><label class="fld__label" for="fo-bank">Банк</label><input class="in" id="fo-bank" name="bank" type="text" autocomplete="off"><span class="fld__err"></span></div>
+            <div class="fld span-4"><label class="fld__label" for="fo-bik">БИК</label><input class="in in--mono" id="fo-bik" name="bik" type="text" pattern="[0-9]{9}" data-err="БИК — 9 цифр" autocomplete="off"><span class="fld__err"></span></div>
+            <div class="fld span-4"><label class="fld__label" for="fo-rs">Расчётный счёт</label><input class="in in--mono" id="fo-rs" name="rs" type="text" pattern="[0-9]{20}" data-err="Р/С — 20 цифр" autocomplete="off"><span class="fld__err"></span></div>
+            <div class="fld span-4"><label class="fld__label" for="fo-ks">Корреспондентский счёт</label><input class="in in--mono" id="fo-ks" name="ks" type="text" pattern="[0-9]{20}" data-err="К/С — 20 цифр" autocomplete="off"><span class="fld__err"></span></div>
+            <div class="fld span-4"><label class="fld__label" for="fo-person">В лице</label><input class="in" id="fo-person" name="person" type="text" autocomplete="off"><span class="fld__err"></span></div>
+            <div class="fld span-4"><label class="fld__label" for="fo-basis">На основании</label><input class="in" id="fo-basis" name="basis" type="text" placeholder="Устава" autocomplete="off"><span class="fld__err"></span></div>
+          </div>
+        </div>
+        <div class="fld span-12"><label class="fld__label" for="fo-comment">Комментарий</label>
+          <textarea class="in" id="fo-comment" name="comment" rows="2" maxlength="500"></textarea><span class="fld__err"></span></div>
+        <div class="fld span-12" id="op-row" hidden><label class="fld__label" for="fo-opcomment">Комментарий к операции <span class="fld__req" aria-hidden="true">*</span></label>
+          <textarea class="in" id="fo-opcomment" name="opcomment" rows="2" maxlength="1000"></textarea><span class="fld__err"></span>
+          <p class="fld__hint">Опишите, что именно изменилось (до 1000 символов). Обязательно.</p></div>
+      </div>
+    </div>
+    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close>Отмена</button><button class="btn btn--primary btn--sm" type="submit" id="org-save"><span>Сохранить</span></button></div>
+  </form>
+</dialog>
+<script src="../data/demo.js"></script>
+<script src="../data/orgs.js"></script>
 <script src="../js/app.js"></script>
-<script src="../js/registry.js"></script>
+<script src="../js/organizations.js"></script>
 </body>
 </html>

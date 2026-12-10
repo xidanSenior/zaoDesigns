@@ -100,4 +100,18 @@
   tick(); setInterval(tick, 1000);
   const h = new Date().getHours();
   $('.phead__title').textContent = `${h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'}, Иван`;
+
+  /* ---------- «Информируем» (DialogAboutPolicy): согласие с политикой — один раз, без закрытия мимо ---------- */
+  const dlgPolicy = $('#dlg-policy');
+  if (dlgPolicy && !localStorage.getItem('snc-policy')) {
+    const agree = $('#pl-agree'), news = $('#pl-news'), accept = $('#pl-accept');
+    agree.addEventListener('change', () => { accept.disabled = !agree.checked; });
+    dlgPolicy.addEventListener('cancel', e => e.preventDefault());
+    accept.addEventListener('click', () => {
+      localStorage.setItem('snc-policy', JSON.stringify({ policy: true, newsletter: news.checked, at: new Date().toISOString() }));
+      dlgPolicy.close();
+      if (news.checked) SNC.toast({ type: 'ok', title: 'Рассылки включены', text: 'Отключить можно в Профиле.' });
+    });
+    dlgPolicy.showModal();
+  }
 })();

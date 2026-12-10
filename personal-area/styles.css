@@ -704,7 +704,7 @@ th[aria-sort="descending"] .th-sort svg { opacity: 1; }
    ========================================================= */
 .dlg {
   width: min(560px, calc(100vw - 32px)); max-height: calc(100svh - 48px);
-  padding: 0; border: 0; border-radius: var(--r-lg);
+  padding: 0; border: 0; border-radius: var(--r-lg); overflow: hidden;
   background: var(--bg); color: var(--text); box-shadow: 0 24px 64px -16px rgba(31, 41, 51, .28), 0 0 0 1px var(--line);
   opacity: 0; transform: translateY(8px) scale(.98);
   transition: opacity 200ms ease-out, transform 240ms var(--ease), overlay 240ms allow-discrete, display 240ms allow-discrete;
@@ -716,13 +716,16 @@ th[aria-sort="descending"] .th-sort svg { opacity: 1; }
 @starting-style { .dlg[open]::backdrop { opacity: 0; } }
 .dlg--lg { width: min(840px, calc(100vw - 32px)); }
 .dlg--sm { width: min(440px, calc(100vw - 32px)); }
-.dlg__inner { display: flex; flex-direction: column; max-height: inherit; }
-.dlg__head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px 24px; border-bottom: 1px solid var(--line); }
+.dlg__inner { display: flex; flex-direction: column; max-height: inherit; min-width: 0; }
+.dlg__inner > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; max-height: inherit; }
+.dlg__head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px 24px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.dlg__head > div { min-width: 0; }
 .dlg__title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
 .dlg__sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-.dlg__head .icon-btn { margin-left: auto; margin-top: -4px; }
-.dlg__body { padding: 20px 24px; overflow-y: auto; display: grid; gap: 16px; align-content: start; }
-.dlg__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--bg-soft); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.dlg__head .icon-btn { margin-left: auto; margin-top: -4px; flex-shrink: 0; }
+.dlg__body { flex: 1 1 auto; min-height: 0; padding: 20px 24px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+.dlg__body > * { min-width: 0; }
+.dlg__foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--bg-soft); border-radius: 0 0 var(--r-lg) var(--r-lg); flex-shrink: 0; }
 .dlg.is-shake { animation: shake 360ms var(--ease); }
 
 /* Подтверждение действия: что произойдёт — списком, до кнопки */
@@ -1332,8 +1335,7 @@ a.kpi { color: inherit; }
 .upd-bar { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); }
 .upd-group .panel__head { align-items: flex-start; flex-wrap: wrap; }
 .upd-group .panel__tools { flex-wrap: wrap; }
-.tree-child td.cell-main { padding-left: 36px; position: relative; font-weight: 600; }
-.tree-child td.cell-main::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 50%; width: 10px; border: solid var(--blueprint-soft); border-width: 0 0 1px 1px; }
+.tree-child td.cell-main { padding-left: 36px; font-weight: 600; }
 
 /* Сайты: список */
 .site-dom { display: inline-flex; align-items: center; gap: 4px; }
@@ -1680,7 +1682,10 @@ a.kpi { color: inherit; }
 
 /* ---------- Вход в ЛК: способы входа и код из SMS ---------- */
 .login__ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.login__ways .seg__btn { white-space: nowrap; padding-inline: 8px; }
+.login__ways .seg__btn { white-space: nowrap; padding-inline: 8px; display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; }
 .login__code { display: flex; gap: 10px; }
 .login__code input { width: 56px; height: 60px; text-align: center; font: 600 24px var(--font-mono); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); color: var(--text); transition: border-color var(--t-ui) ease, box-shadow var(--t-ui) ease; }
 .login__code input:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 3px var(--surface); }

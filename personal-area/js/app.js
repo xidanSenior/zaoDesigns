@@ -420,6 +420,9 @@
        .dt__bar: [data-dt-search] input, [data-dt-density] .seg, [data-dt-cols] меню колонок
        .dt__bulk [data-dt-count]; table.table; .pager (строится здесь при data-page-size) */
   function initTable(dt) {
+    if (!dt) return;
+    // Повторный вызов — только перерисовать, не дублируя .th-sort и слушатели
+    if (dt.snc) { dt.snc.paint(); return; }
     const table = $('table', dt);
     const tbody = table.tBodies[0];
     const scroll = $('.dt__scroll', dt);

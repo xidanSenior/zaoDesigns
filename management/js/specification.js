@@ -38,6 +38,13 @@
   setState(spec ? spec.state : 'Черновик');
   stateSeg.addEventListener('click', e => { const b = e.target.closest('.seg__btn'); if (b) { setState(b.dataset.v); form.dispatchEvent(new Event('change')); } });
 
+  // тип: 1 стандартная, 2 доп. соглашение, 3 TradeIn, 4 рассрочка — у рассрочки есть график платежей
+  const typeSel = $('#sp-type');
+  const syncType = () => { const inst = typeSel.value === '4'; $('#f-instal').hidden = !inst; $('#f-freq').hidden = !inst; };
+  typeSel.addEventListener('change', () => { syncType(); form.dispatchEvent(new Event('change')); });
+  if (spec) typeSel.value = String(1 + spec.id % 4);
+  syncType();
+
   /* ---------- Позиции ---------- */
   const PRODUCTS = [['Лицензия СНК-АЗС, рабочее место', 24000], ['Лицензия СНК-АЗС, сервер офиса', 48000], ['Лицензия СНК-Офис', 36000], ['Подключение ТО к мобильным сервисам', 6000], ['Сопровождение и обновления, месяц', 3500]];
   const tbody = $('#lines tbody');

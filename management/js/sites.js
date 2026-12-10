@@ -12,6 +12,7 @@
   const { esc, ico } = K;
   const tbody = $('#sites-table tbody');
 
+  const rowMenu = (tpl, label, icon) => `<button class="icon-btn icon-btn--sm" type="button" data-row-menu="${tpl}" aria-haspopup="menu" aria-label="${esc(label)} сайта">${ico(icon)}</button>`;
   const row = s => {
     const why = K.blockReason(s);
     return `<tr data-site="${s.id}">
@@ -21,10 +22,11 @@
       <td><label class="sw"><input type="checkbox" data-toggle${s.enabled ? ' checked' : ''}><span class="sw__track"></span><span class="sr-only">Сайт ${esc(s.domain)} включён</span></label></td>
       <td>${K.badge(s)}${s.stale && !['queued', 'running', 'never'].includes(s.build) ? `<span class="stale-dot" role="img" data-tip="Правки новее последней сборки — на сайте старая версия" aria-label="Есть несобранные правки">${ico('i-warn')}</span>` : ''}</td>
       <td class="mono muted">${s.build === 'running' ? 'идёт…' : esc(s.builtAt || '—')}</td>
-      <td class="col-actions3"><span class="row-acts">
+      <td class="col-actions4"><span class="row-acts">
         <span data-tip="${esc(why || 'Пересобрать')}"><button class="icon-btn icon-btn--sm" type="button" data-rebuild ${why ? 'disabled' : ''} aria-label="Пересобрать ${esc(s.domain)}">${ico('i-refresh')}</button></span>
-        <a class="icon-btn icon-btn--sm" href="site.html?site=${s.id}#content/pages" data-tip="Страницы сайта" aria-label="Страницы ${esc(s.domain)}">${ico('i-file')}</a>
-        <a class="icon-btn icon-btn--sm" href="site.html?site=${s.id}#settings/general" data-tip="Настройки сайта" aria-label="Настройки ${esc(s.domain)}">${ico('i-settings')}</a>
+        ${rowMenu('content', 'Контент', 'i-file')}
+        ${rowMenu('settings', 'Настройки', 'i-settings')}
+        <span data-tip="История операций"><button class="icon-btn icon-btn--sm" type="button" data-site-ops="${s.id}" aria-label="История операций ${esc(s.domain)}">${ico('i-history')}</button></span>
       </span></td></tr>`;
   };
   const render = () => {
@@ -45,8 +47,20 @@
     const tr = e.target.closest('tr[data-site]'); if (!tr) return;
     const s = S.sites.find(x => x.id === Number(tr.dataset.site));
     if (e.target.closest('[data-rebuild]')) K.askRebuild(s);
+    if (e.target.closest('[data-site-ops]')) window.SNC_SITEOPS.open();
     const t = e.target.closest('[data-toggle]');
     if (t) { e.preventDefault(); K.askToggle(s, !s.enabled); } // переключатель — только после подтверждения
+  });
+
+  // пункты меню строки — переход в раздел страницы сайта
+  const MENU_HASH = {
+    menu: 'content/menu', pages: 'content/pages', news: 'content/news', catalog: 'content/catalog',
+    general: 'settings/general', seo: 'settings/seo', modules: 'settings/modules', redirects: 'settings/redirects',
+  };
+  tbody.closest('.dt').addEventListener('rowmenu', e => {
+    const s = S.sites.find(x => x.id === Number(e.detail.row.dataset.site));
+    const hash = MENU_HASH[e.detail.action];
+    if (s && hash) location.href = `site.html?site=${s.id}#${hash}`;
   });
 
   $('[data-rebuild-all]').addEventListener('click', async () => {

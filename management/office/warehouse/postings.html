@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../../designs/styles.css">
   <link rel="stylesheet" href="../../styles.css">
 </head>
-<!-- @tpl:registry — страница собрана tools/generate.mjs из data/registries.js; правьте описание, а не этот файл -->
+<!-- Ручная страница журнала склада: собирается из js/data-файлов, шаблонным генератором не пересобирается. -->
 <body class="app" data-product="office">
 <!-- @sprite:start -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,7 +62,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.7h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.5 13.5a5 5 0 0 1 5.5-1M5 10.3a9.5 9.5 0 0 1 4-2M12.5 7.6a9.5 9.5 0 0 1 6.5 2.7M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-file" viewBox="0 0 48 48"><path d="M13 5h15l9 9v29H13zM28 5v9h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 36V22M18.5 27.5 24 22l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 2.5h7.5l4.5 4.5v14.5h-12zM14 2.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v-7M9.25 13.75 12 11l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -115,6 +115,8 @@
     </div>
     <div class="sb__group">
       <span class="sb__title">Управление складом</span>
+      <a class="sb__link" href="../../office/warehouse/requests.html"><svg class="ico" aria-hidden="true"><use href="#i-requests"/></svg><span class="sb__label">Заявки на поставку ТМЦ</span></a>
+      <a class="sb__link" href="../../office/warehouse/invoices.html"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span class="sb__label">Накладные ТМЦ</span></a>
       <a class="sb__link" href="../../office/warehouse/orders.html"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span class="sb__label">Поставки ТМЦ</span></a>
       <a class="sb__link" href="../../office/warehouse/movements.html"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sb__label">Перемещение ТМЦ</span></a>
       <a class="sb__link" href="../../office/warehouse/write-offs.html"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span class="sb__label">Списание ТМЦ</span></a>
@@ -128,7 +130,7 @@
     </div>
   </nav>
   <div class="sb__foot">
-    <a class="sb__link" href="../../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
+    <a class="sb__link" href="../../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
     <button class="sb__link sb__collapse" type="button" data-sb-collapse aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg><span class="sb__label">Свернуть меню</span></button>
   </div>
 </aside>
@@ -153,7 +155,7 @@
   </div>
   <div class="top__right">
     <label class="gsearch"><span class="sr-only">Поиск по разделам</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="gsearch__input" type="search" placeholder="Поиск по разделам" data-gsearch list="gsearch-list" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></label>
-    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../../azs/information.html"></option><option value="Активность ТО" data-href="../../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../../azs/requests.html"></option><option value="Статистика" data-href="../../azs/statistic.html"></option><option value="Информация по смене" data-href="../../office/shift.html"></option><option value="Точки обслуживания" data-href="../../office/catalogue/service-points.html"></option><option value="Товары" data-href="../../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../../office/catalogue/shippers.html"></option><option value="Поставки ТМЦ" data-href="../../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../../office/analytics.html"></option><option value="Отчёты" data-href="../../office/reports.html"></option><option value="Копии ЛК" data-href="../../pa/copies.html"></option><option value="Организации" data-href="../../admin/organizations.html"></option><option value="Пользователи" data-href="../../admin/users.html"></option><option value="Эмитенты" data-href="../../admin/issuers.html"></option><option value="Внешние ТО" data-href="../../admin/services.html"></option><option value="Лицензии" data-href="../../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../../admin/app-update.html"></option><option value="Журнал изменений" data-href="../../admin/change-log.html"></option><option value="Создание новости" data-href="../../admin/create-news.html"></option><option value="Конфигурация" data-href="../../admin/config.html"></option><option value="Сайты" data-href="../../admin/sites.html"></option><option value="Главная" data-href="../../dashboard.html"></option><option value="Профиль пользователя" data-href="../../profile.html"></option><option value="Карточка организации" data-href="../../admin/organization.html"></option><option value="Спецификация" data-href="../../admin/specification.html"></option><option value="Сайт" data-href="../../admin/site.html"></option><option value="Страница сайта" data-href="../../admin/site-page.html"></option><option value="Привилегии пользователя" data-href="../../admin/permissions.html"></option><option value="Документ" data-href="../../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../../404.html"></option></datalist>
+    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../../azs/information.html"></option><option value="Активность ТО" data-href="../../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../../azs/requests.html"></option><option value="Статистика" data-href="../../azs/statistic.html"></option><option value="Информация по смене" data-href="../../office/shift.html"></option><option value="Точки обслуживания" data-href="../../office/catalogue/service-points.html"></option><option value="Товары" data-href="../../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../../office/catalogue/shippers.html"></option><option value="Заявки на поставку ТМЦ" data-href="../../office/warehouse/requests.html"></option><option value="Накладные ТМЦ" data-href="../../office/warehouse/invoices.html"></option><option value="Поставки ТМЦ" data-href="../../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../../office/analytics.html"></option><option value="Отчёты" data-href="../../office/reports.html"></option><option value="Копии ЛК" data-href="../../pa/copies.html"></option><option value="Организации" data-href="../../admin/organizations.html"></option><option value="Договоры" data-href="../../admin/contracts.html"></option><option value="Пользователи" data-href="../../admin/users.html"></option><option value="Эмитенты" data-href="../../admin/issuers.html"></option><option value="Внешние ТО" data-href="../../admin/services.html"></option><option value="Лицензии" data-href="../../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../../admin/app-update.html"></option><option value="Журнал изменений" data-href="../../admin/change-log.html"></option><option value="Интеграции и API" data-href="../../admin/integrations.html"></option><option value="Создание новости" data-href="../../admin/create-news.html"></option><option value="Конфигурация" data-href="../../admin/config.html"></option><option value="Сайты" data-href="../../admin/sites.html"></option><option value="Справочники сайтов" data-href="../../admin/site-directories.html"></option><option value="Главная" data-href="../../dashboard.html"></option><option value="Профиль пользователя" data-href="../../profile.html"></option><option value="Карточка организации" data-href="../../admin/organization.html"></option><option value="Спецификация" data-href="../../admin/specification.html"></option><option value="Привилегии пользователя" data-href="../../admin/permissions.html"></option><option value="Документ" data-href="../../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../../404.html"></option></datalist>
     <div style="position:relative">
       <button class="icon-btn" type="button" data-pop="pop-notif" aria-expanded="false" aria-controls="pop-notif" aria-label="Уведомления, 3 новых"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge" aria-hidden="true">3</span></button>
       <div class="pop pop--right notif" id="pop-notif">
@@ -169,7 +171,7 @@
       <div class="pop pop--right" id="pop-user" style="min-width:230px">
         <div class="opts" role="menu" aria-label="Профиль">
           <a class="opt" role="menuitem" href="../../profile.html"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Профиль</a>
-          <a class="opt" role="menuitem" href="../../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
+          <a class="opt" role="menuitem" href="../../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
           <div class="opt-sep" role="separator"></div>
           <a class="opt" role="menuitem" href="../../index.html"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Выйти</a>
         </div>
@@ -182,106 +184,91 @@
       <div class="phead">
         <div>
           <h1 class="phead__title">Оприходование ТМЦ</h1>
-          <p class="phead__sub">Оприходование излишков и товаров без документов поставщика. Данные демонстрационные.</p>
+          <p class="phead__sub">Оприходование излишков ТМЦ на точках обслуживания. Данные демонстрационные.</p>
         </div>
         <div class="tblock" aria-label="Паспорт раздела">
           <div class="tblock__cell"><span class="tblock__k">Раздел</span><span class="tblock__v">ОФ-34</span></div>
-          <div class="tblock__cell"><span class="tblock__k">Записей</span><span class="tblock__v" data-reg-count>14</span></div>
+          <div class="tblock__cell"><span class="tblock__k">Записей</span><span class="tblock__v" data-wh-count>0</span></div>
           <div class="tblock__cell"><span class="tblock__k">Обновлено</span><span class="tblock__v">30.09.2026</span></div>
         </div>
         <div class="phead__actions">
-          <button class="btn btn--primary btn--sm" type="button" data-reg-create><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Создать документ</span></button>
-          <button class="btn btn--outline btn--sm" type="button" data-reg-export><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span>Выгрузить в Excel</span></button>
+          <button class="btn btn--primary btn--sm" type="button" id="btn-create"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>Создать документ</span></button>
         </div>
       </div>
 
-      <section class="dt" data-table data-page-size="15" aria-label="Оприходование ТМЦ" id="reg-table">
+      <section class="dt" id="wh-table" data-kind="postings" aria-label="Оприходование ТМЦ">
         <div class="dt__bar">
-          <label class="in-wrap"><span class="sr-only">Поиск по таблице</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" type="search" placeholder="Поиск" data-dt-search></label>
-          <div class="sel" data-select data-multi data-chips="1" data-placeholder="Все состояния" style="width:210px" id="f-state" data-filter="state">
-            <button class="sel__btn" type="button" data-pop="lb-state" aria-expanded="false" aria-controls="lb-state" aria-label="Фильтр: все состояния"><span class="sel__value"></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-            <div class="pop" id="lb-state" style="min-width:240px">
-              <div class="opts" role="listbox" aria-label="Все состояния">
-                <div class="opt" role="option" data-value="Проведён" aria-selected="false"><span class="opt__text">Проведён</span></div>
-                <div class="opt" role="option" data-value="Черновик" aria-selected="false"><span class="opt__text">Черновик</span></div>
+          <label class="in-wrap"><span class="sr-only">Поиск по журналу</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="in" type="search" placeholder="Поиск" data-wh-search></label>
+          <input class="in in--mono" type="date" id="wh-f-from" value="2026-07-01" style="width:150px" aria-label="Период с">
+          <span class="mono muted" aria-hidden="true">—</span>
+          <input class="in in--mono" type="date" id="wh-f-to" value="2026-09-30" style="width:150px" aria-label="Период по">
+          <select class="in" id="wh-f-dest" style="width:210px" aria-label="Получатель"><option value="">Все</option></select><div class="sel" data-select data-placeholder="Все состояния" style="width:190px" id="wh-f-state">
+            <button class="sel__btn" type="button" data-pop="lb-wh-state" aria-expanded="false" aria-controls="lb-wh-state" aria-label="Фильтр: все состояния"><span class="sel__value"></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <div class="pop" id="lb-wh-state" style="min-width:210px">
+              <div class="opts" role="listbox" aria-label="Состояние">
+              <div class="opt" role="option" data-value="2" aria-selected="false"><span class="st-dot st-dot--ok" aria-hidden="true"></span><span class="opt__text">Проведен</span></div>
+              <div class="opt" role="option" data-value="1" aria-selected="false"><span class="st-dot st-dot--warn" aria-hidden="true"></span><span class="opt__text">Отправлен</span></div>
+              <div class="opt" role="option" data-value="5" aria-selected="false"><span class="st-dot st-dot--err" aria-hidden="true"></span><span class="opt__text">Ошибка</span></div>
+              <div class="opt" role="option" data-value="7" aria-selected="false"><span class="st-dot st-dot--info" aria-hidden="true"></span><span class="opt__text">Черновик</span></div>
+              <div class="opt" role="option" data-value="6" aria-selected="false"><span class="st-dot st-dot--dark" aria-hidden="true"></span><span class="opt__text">Отклонен</span></div>
+              <div class="opt" role="option" data-value="777" aria-selected="false"><span class="st-dot st-dot--off" aria-hidden="true"></span><span class="opt__text">Другое</span></div>
               </div>
-              <div class="opts__foot"><button class="btn btn--ghost btn--xs" type="button" data-clear>Сбросить</button><button class="btn btn--ghost btn--xs" type="button" data-all>Выбрать все</button></div>
+              <div class="opts__foot"><button class="btn btn--ghost btn--xs" type="button" data-clear>Сбросить</button></div>
             </div>
           </div>
-          <button class="btn btn--ghost btn--xs" type="button" data-reset-filters hidden>Сбросить фильтры</button>
+          <button class="btn btn--ghost btn--xs" type="button" data-wh-reset hidden>Сбросить фильтры</button>
           <span class="dt__spacer"></span>
           <div class="seg" role="group" aria-label="Плотность строк" data-dt-density>
             <button class="seg__btn" type="button" aria-pressed="true" data-density="normal">Обычно</button>
             <button class="seg__btn" type="button" aria-pressed="false" data-density="compact">Плотно</button>
           </div>
         </div>
-        <div class="dt__bulk" hidden>
-          <span class="mono" data-dt-count>Выбрано: 0</span>
-          <button class="btn btn--outline btn--xs" type="button" data-reg-export-selected><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span>Выгрузить выбранные</span></button>
-          <button class="btn btn--danger btn--xs" type="button" data-reg-delete-selected><span>Удалить</span></button>
-          <button class="btn btn--ghost btn--xs" type="button" data-dt-clear style="margin-left:auto">Снять выбор</button>
-        </div>
         <div class="dt__scroll" style="--dt-max-h:calc(100svh - 240px)">
           <table class="table table--pin">
-            <caption class="sr-only">Оприходование ТМЦ (демо-данные). Столбцы сортируются.</caption>
+            <caption class="sr-only">Оприходование ТМЦ (демо-данные)</caption>
             <thead><tr>
-              <th class="col-check" scope="col"><label class="cb"><input type="checkbox" aria-label="Выбрать все на странице"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></th>
-              <th scope="col" data-sort="text">Документ</th>
-              <th scope="col" data-sort="text">Точка</th>
-              <th scope="col" class="num-cell" data-sort="num">Позиций</th>
-              <th scope="col" class="num-cell" data-sort="num">Сумма, ₽</th>
-              <th scope="col" data-sort="text">Автор</th>
-              <th scope="col" data-sort="text">Состояние</th>
-              <th class="col-actions" scope="col"><span class="sr-only">Действия</span></th>
+              <th scope="col">Номер документа</th>
+              <th scope="col">Дата</th>
+              <th scope="col">Состояние</th>
+              <th scope="col">Получатель</th>
+              <th scope="col">Комментарий</th>
+              <th scope="col" class="col-actions">Действия</th>
             </tr></thead>
-            <tbody>
-<tr data-id="1142" data-f-state="Черновик" data-row="{&quot;state&quot;:&quot;Черновик&quot;,&quot;id&quot;:1142}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00412"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00412"><a href="document.html?doc=1142">ОП-00412</a><span class="cell-sub mono">30.09.2026</span></td><td data-v="АЗС № 40 · Каргасок">АЗС № 40 · Каргасок</td><td class="num-cell" data-v="5">5</td><td class="num-cell" data-v="69670">69 670,00</td><td data-v="Кузнецов Д. Н.">Кузнецов Д. Н.</td><td data-v="Черновик"><span class="st st--off">Черновик</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00412"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1143" data-f-state="Черновик" data-row="{&quot;state&quot;:&quot;Черновик&quot;,&quot;id&quot;:1143}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00409"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00409"><a href="document.html?doc=1143">ОП-00409</a><span class="cell-sub mono">28.09.2026</span></td><td data-v="АЗС № 34 · Мельниково">АЗС № 34 · Мельниково</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="23920">23 920,00</td><td data-v="Смирнова А. В.">Смирнова А. В.</td><td data-v="Черновик"><span class="st st--off">Черновик</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00409"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1144" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1144}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00406"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00406"><a href="document.html?doc=1144">ОП-00406</a><span class="cell-sub mono">26.09.2026</span></td><td data-v="АЗС № 32 · Кожевниково">АЗС № 32 · Кожевниково</td><td class="num-cell" data-v="3">3</td><td class="num-cell" data-v="5040">5 040,00</td><td data-v="Богданова М. И.">Богданова М. И.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00406"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1145" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1145}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00403"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00403"><a href="document.html?doc=1145">ОП-00403</a><span class="cell-sub mono">23.09.2026</span></td><td data-v="АЗС № 22 · Асино">АЗС № 22 · Асино</td><td class="num-cell" data-v="6">6</td><td class="num-cell" data-v="126180">126 180,00</td><td data-v="Смирнова А. В.">Смирнова А. В.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00403"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1146" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1146}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00400"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00400"><a href="document.html?doc=1146">ОП-00400</a><span class="cell-sub mono">22.09.2026</span></td><td data-v="АЗС № 18 · Северск">АЗС № 18 · Северск</td><td class="num-cell" data-v="6">6</td><td class="num-cell" data-v="46470">46 470,00</td><td data-v="Михайлова Т. Ю.">Михайлова Т. Ю.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00400"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1147" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1147}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00397"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00397"><a href="document.html?doc=1147">ОП-00397</a><span class="cell-sub mono">20.09.2026</span></td><td data-v="АЗС № 48 · Парабель">АЗС № 48 · Парабель</td><td class="num-cell" data-v="8">8</td><td class="num-cell" data-v="95820">95 820,00</td><td data-v="Фёдоров С. Г.">Фёдоров С. Г.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00397"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1148" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1148}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00394"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00394"><a href="document.html?doc=1148">ОП-00394</a><span class="cell-sub mono">17.09.2026</span></td><td data-v="АЗС № 6 · Томск">АЗС № 6 · Томск</td><td class="num-cell" data-v="5">5</td><td class="num-cell" data-v="16770">16 770,00</td><td data-v="Павлова А. В.">Павлова А. В.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00394"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1149" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1149}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00391"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00391"><a href="document.html?doc=1149">ОП-00391</a><span class="cell-sub mono">15.09.2026</span></td><td data-v="АЗС № 28 · Стрежевой">АЗС № 28 · Стрежевой</td><td class="num-cell" data-v="6">6</td><td class="num-cell" data-v="79470">79 470,00</td><td data-v="Голубева Е. П.">Голубева Е. П.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00391"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1150" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1150}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00388"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00388"><a href="document.html?doc=1150">ОП-00388</a><span class="cell-sub mono">13.09.2026</span></td><td data-v="АЗС № 7 · Томск">АЗС № 7 · Томск</td><td class="num-cell" data-v="9">9</td><td class="num-cell" data-v="81270">81 270,00</td><td data-v="Волков И. С.">Волков И. С.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00388"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1151" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1151}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00385"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00385"><a href="document.html?doc=1151">ОП-00385</a><span class="cell-sub mono">12.09.2026</span></td><td data-v="АЗС № 45 · Белый Яр">АЗС № 45 · Белый Яр</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="44525">44 525,00</td><td data-v="Лебедев С. Г.">Лебедев С. Г.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00385"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1152" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1152}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00382"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00382"><a href="document.html?doc=1152">ОП-00382</a><span class="cell-sub mono">10.09.2026</span></td><td data-v="АЗС № 49 · Кривошеино">АЗС № 49 · Кривошеино</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="20240">20 240,00</td><td data-v="Смирнова А. В.">Смирнова А. В.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00382"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1153" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1153}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00379"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00379"><a href="document.html?doc=1153">ОП-00379</a><span class="cell-sub mono">07.09.2026</span></td><td data-v="АЗС № 3 · Томск">АЗС № 3 · Томск</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="59770">59 770,00</td><td data-v="Новиков В. К.">Новиков В. К.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00379"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1154" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1154}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00376"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00376"><a href="document.html?doc=1154">ОП-00376</a><span class="cell-sub mono">05.09.2026</span></td><td data-v="АЗС № 30 · Кедровый">АЗС № 30 · Кедровый</td><td class="num-cell" data-v="7">7</td><td class="num-cell" data-v="40945">40 945,00</td><td data-v="Новиков В. К.">Новиков В. К.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00376"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-<tr data-id="1155" data-f-state="Проведён" data-row="{&quot;state&quot;:&quot;Проведён&quot;,&quot;id&quot;:1155}"><td class="col-check"><label class="cb"><input type="checkbox" aria-label="Выбрать: ОП-00373"><span class="cb__box"><svg viewBox="0 0 12 12"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></label></td><td class="cell-main" data-v="ОП-00373"><a href="document.html?doc=1155">ОП-00373</a><span class="cell-sub mono">03.09.2026</span></td><td data-v="АЗС № 30 · Кедровый">АЗС № 30 · Кедровый</td><td class="num-cell" data-v="4">4</td><td class="num-cell" data-v="31730">31 730,00</td><td data-v="Лебедев С. Г.">Лебедев С. Г.</td><td data-v="Проведён"><span class="st st--ok">Проведён</span></td><td class="col-actions"><button class="icon-btn icon-btn--sm" type="button" data-row-menu aria-label="Действия: ОП-00373"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
-            </tbody>
+            <tbody id="wh-body"></tbody>
           </table>
+          <div class="empty" id="wh-empty" hidden style="padding:40px 24px"><div class="empty__title">Документов нет</div><p class="empty__text">Измените период или снимите фильтры.</p></div>
         </div>
-        <div class="pager"></div>
-        <template data-row-menu-tpl>
-          <div class="opts" role="menu" aria-label="Действия">
-            <button class="opt" role="menuitem" type="button" data-action="copy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Скопировать название</button>
+        <template data-row-menu-tpl="wh">
+          <div class="opts" role="menu" aria-label="Действия с документом">
+            <button class="opt" role="menuitem" type="button" data-action="open"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Открыть</button>
+            <button class="opt" role="menuitem" type="button" data-action="rel"><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Документы</button>
+            <button class="opt" role="menuitem" type="button" data-action="createof"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="opt__text">Создать</span></button>
+            <button class="opt" role="menuitem" type="button" data-action="print"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg>Печать</button>
             <div class="opt-sep" role="separator"></div>
+            <button class="opt" role="menuitem" type="button" data-action="copy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Копировать</button>
             <button class="opt opt--danger" role="menuitem" type="button" data-action="delete"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Удалить</button>
           </div>
         </template>
       </section>
-      <script type="application/json" id="reg-def">{"noun":"Документ","title":"Оприходование ТМЦ","create":{"title":"Новое оприходование","open":"document.html?doc=new&kind=postings","fields":[]},"columns":[{"key":"number","title":"Документ","type":"main","sub":"date"},{"key":"point","title":"Точка","type":"text"},{"key":"lines","title":"Позиций","type":"num"},{"key":"total","title":"Сумма, ₽","type":"money"},{"key":"author","title":"Автор","type":"text"},{"key":"state","title":"Состояние","type":"status"}],"filters":[{"key":"state","title":"Все состояния"}],"select":true,"menu":true,"formKeys":["state"]}</script>
     </main>
   </div>
 </div>
 
-<dialog class="dlg dlg--sm" id="dlg-reg-del" role="alertdialog" aria-labelledby="dlg-del-t" aria-describedby="dlg-del-d">
-  <form class="dlg__inner" method="dialog" novalidate id="form-reg-del">
-    <div class="dlg__head" style="border-bottom:0;padding-bottom:0">
-      <span class="confirm__ico"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span>
-      <div><h2 class="dlg__title" id="dlg-del-t">Удалить?</h2><p class="dlg__sub" id="dlg-del-d" data-del-who></p></div>
-      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+<dialog class="dlg" id="dlg-rel" aria-labelledby="rel-title">
+  <form class="dlg__inner" method="dialog">
+    <div class="dlg__head"><h2 class="dlg__title" id="rel-title">Документы</h2><button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dlg__body">
+      <div class="dt__scroll"><table class="table"><caption class="sr-only">Связанные документы</caption>
+        <thead><tr><th scope="col">Документ</th><th scope="col">Дата</th><th scope="col">Состояние</th></tr></thead>
+        <tbody id="rel-body"></tbody>
+      </table></div>
     </div>
-    <div class="dlg__body"><div class="consequences"><span class="consequences__title">Что произойдёт</span><ul>
-      <li>Запись пропадёт из раздела «Оприходование ТМЦ» и из выпадающих списков</li>
-      <li>Документы и отчёты, где она уже использована, не изменятся</li>
-      <li>Сразу после удаления его можно отменить</li></ul></div></div>
-    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close data-autofocus>Отмена</button><button class="btn btn--primary btn--sm" type="submit"><span data-del-cta>Удалить</span></button></div>
+    <div class="dlg__foot"><button class="btn btn--ghost btn--sm" type="button" data-close>Закрыть</button></div>
   </form>
 </dialog>
-<script src="../../js/cells.js"></script>
+<script src="../../data/demo.js"></script>
+<script src="../../data/warehouse.js"></script>
 <script src="../../js/app.js"></script>
-<script src="../../js/registry.js"></script>
+<script src="../../js/warehouse.js"></script>
 </body>
 </html>

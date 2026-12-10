@@ -47,7 +47,7 @@
     e.preventDefault();
     const login = $('#login');
     const empty = [login, pass].filter(f => !f.value.trim());
-    if (empty.length) return fail(empty.length === 2 ? 'Введите логин и пароль.' : empty[0] === login ? 'Введите логин или e-mail.' : 'Введите пароль.', empty);
+    if (empty.length) return fail(empty.length === 2 ? 'Введите логин и пароль. Например: demo/demo.' : empty[0] === login ? 'Введите логин или e-mail.' : 'Введите пароль.', empty);
     const btn = $('.btn--submit', form);
     btn.dataset.state = 'loading';
     btn.setAttribute('aria-busy', 'true');

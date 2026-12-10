@@ -8,6 +8,52 @@
   <link rel="icon" href="../../sncard/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../designs/styles.css">
   <link rel="stylesheet" href="../styles.css">
+  <style>
+    /* Динамика реализации: дерево ТО, фильтры отображения, легенда, итоги */
+    .dyn { display: grid; grid-template-columns: 340px minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+    .dyn__tree { position: sticky; top: 16px; }
+    .dyn-tree__in { display: flex; flex-direction: column; gap: 10px; }
+    .dyn-tree__list { max-height: 420px; overflow: auto; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; }
+    .tree__group { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--r-sm); background: var(--bg-soft); font-size: 13.5px; font-weight: 700; }
+    .tree__toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; text-align: left; min-width: 0; }
+    .tree__caret { width: 14px; height: 14px; color: var(--text-muted); transition: transform 150ms var(--ease); flex-shrink: 0; }
+    .tree__toggle[aria-expanded="false"] .tree__caret { transform: rotate(-90deg); }
+    .tree__group small { margin-left: auto; }
+    .tree__leaves { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 4px 16px; padding-left: 12px; border-left: 1px solid var(--blueprint-soft); }
+    .dyn__tree .tree__leaf { width: auto; display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: var(--r-sm); cursor: pointer; font-size: 13.5px; }
+    .dyn__tree .tree__leaf::before { content: none; }
+    .tree__leaf:hover { background: var(--bg-soft); }
+    .tree__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tree__leaf .st { font-size: 11px; margin-left: auto; flex-shrink: 0; }
+    .dyn-tree__count { font-size: 12px; margin-left: auto; }
+    .dyn-tree__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .dyn__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+    .dyn__filters .icon-btn { margin-right: -6px; }
+    .dyn-fld { display: inline-flex; align-items: center; gap: 8px; }
+    .dyn-fld > span:first-child { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .dyn-fld--switch { font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    [data-filters-toggle] .ico { transition: transform 180ms var(--ease); }
+    [data-filters-toggle][aria-expanded="false"] .ico { transform: rotate(-90deg); }
+    .multidown { position: relative; display: inline-flex; }
+    .multidown .sel__btn { min-width: 170px; height: 30px; font-size: 13px; }
+    .opt__dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .opt__check { width: 16px; height: 16px; margin-left: auto; color: var(--accent); opacity: 0; }
+    .opt[aria-selected="true"] .opt__check { opacity: 1; }
+    .dyn-legend { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 14px; }
+    .dyn-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; }
+    .dyn-chip i { width: 12px; height: 3px; border-radius: 1.5px; }
+    .dyn-chip:hover { border-color: var(--blueprint); }
+    .dyn-chip.is-off { color: var(--text-muted); }
+    .dyn-chip.is-off i { background: var(--text-muted) !important; opacity: .4; }
+    .dyn-chip--all { border-style: dashed; color: var(--text-muted); }
+    .dyn-empty { padding: 40px 0; text-align: center; color: var(--text-muted); }
+    .dyn__totals { max-width: 34rem; }
+    .dyn-totals__scroll { max-height: 560px; }
+    .dyn-tot-line { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .dyn-tot-line i { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .dyn-tot-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 1100px) { .dyn { grid-template-columns: 300px minmax(0, 1fr); } .dyn__totals { grid-column: 1 / -1; max-width: none; } }
+  </style>
 </head>
 <body class="app" data-product="office" data-analytics="sales">
 <!-- @sprite:start -->
@@ -61,7 +107,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 7.7h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.5 13.5a5 5 0 0 1 5.5-1M5 10.3a9.5 9.5 0 0 1 4-2M12.5 7.6a9.5 9.5 0 0 1 6.5 2.7M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-file" viewBox="0 0 48 48"><path d="M13 5h15l9 9v29H13zM28 5v9h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 36V22M18.5 27.5 24 22l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 2.5h7.5l4.5 4.5v14.5h-12zM14 2.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18v-7M9.25 13.75 12 11l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -114,6 +160,8 @@
     </div>
     <div class="sb__group">
       <span class="sb__title">Управление складом</span>
+      <a class="sb__link" href="../office/warehouse/requests.html"><svg class="ico" aria-hidden="true"><use href="#i-requests"/></svg><span class="sb__label">Заявки на поставку ТМЦ</span></a>
+      <a class="sb__link" href="../office/warehouse/invoices.html"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span class="sb__label">Накладные ТМЦ</span></a>
       <a class="sb__link" href="../office/warehouse/orders.html"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span class="sb__label">Поставки ТМЦ</span></a>
       <a class="sb__link" href="../office/warehouse/movements.html"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sb__label">Перемещение ТМЦ</span></a>
       <a class="sb__link" href="../office/warehouse/write-offs.html"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span class="sb__label">Списание ТМЦ</span></a>
@@ -127,7 +175,7 @@
     </div>
   </nav>
   <div class="sb__foot">
-    <a class="sb__link" href="../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
+    <a class="sb__link" href="../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="sb__label">Инструкция</span></a>
     <button class="sb__link sb__collapse" type="button" data-sb-collapse aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg><span class="sb__label">Свернуть меню</span></button>
   </div>
 </aside>
@@ -152,7 +200,7 @@
   </div>
   <div class="top__right">
     <label class="gsearch"><span class="sr-only">Поиск по разделам</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input class="gsearch__input" type="search" placeholder="Поиск по разделам" data-gsearch list="gsearch-list" autocomplete="off"><span class="kbd" aria-hidden="true">/</span></label>
-    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../azs/information.html"></option><option value="Активность ТО" data-href="../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../azs/requests.html"></option><option value="Статистика" data-href="../azs/statistic.html"></option><option value="Информация по смене" data-href="../office/shift.html"></option><option value="Точки обслуживания" data-href="../office/catalogue/service-points.html"></option><option value="Товары" data-href="../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../office/catalogue/shippers.html"></option><option value="Поставки ТМЦ" data-href="../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../office/analytics.html"></option><option value="Отчёты" data-href="../office/reports.html"></option><option value="Копии ЛК" data-href="../pa/copies.html"></option><option value="Организации" data-href="../admin/organizations.html"></option><option value="Пользователи" data-href="../admin/users.html"></option><option value="Эмитенты" data-href="../admin/issuers.html"></option><option value="Внешние ТО" data-href="../admin/services.html"></option><option value="Лицензии" data-href="../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../admin/app-update.html"></option><option value="Журнал изменений" data-href="../admin/change-log.html"></option><option value="Создание новости" data-href="../admin/create-news.html"></option><option value="Конфигурация" data-href="../admin/config.html"></option><option value="Сайты" data-href="../admin/sites.html"></option><option value="Главная" data-href="../dashboard.html"></option><option value="Профиль пользователя" data-href="../profile.html"></option><option value="Карточка организации" data-href="../admin/organization.html"></option><option value="Спецификация" data-href="../admin/specification.html"></option><option value="Сайт" data-href="../admin/site.html"></option><option value="Страница сайта" data-href="../admin/site-page.html"></option><option value="Привилегии пользователя" data-href="../admin/permissions.html"></option><option value="Документ" data-href="../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../404.html"></option></datalist>
+    <datalist id="gsearch-list"><option value="Мониторинг ТО" data-href="../azs/monitoring.html"></option><option value="Информация по ТО" data-href="../azs/information.html"></option><option value="Активность ТО" data-href="../azs/services-activity.html"></option><option value="Контроль заявок" data-href="../azs/requests.html"></option><option value="Статистика" data-href="../azs/statistic.html"></option><option value="Информация по смене" data-href="../office/shift.html"></option><option value="Точки обслуживания" data-href="../office/catalogue/service-points.html"></option><option value="Товары" data-href="../office/catalogue/goods.html"></option><option value="Юридические лица" data-href="../office/catalogue/legal-entities.html"></option><option value="Ведомости" data-href="../office/catalogue/statements.html"></option><option value="Инкассаторы" data-href="../office/catalogue/cash-collectors.html"></option><option value="Направления инкассации" data-href="../office/catalogue/cash-collection-directions.html"></option><option value="Операторы" data-href="../office/catalogue/operators.html"></option><option value="Поставщики" data-href="../office/catalogue/contractors.html"></option><option value="Грузоперевозчики" data-href="../office/catalogue/cargo-carriers.html"></option><option value="Грузоотправители (грузополучатели)" data-href="../office/catalogue/shippers.html"></option><option value="Заявки на поставку ТМЦ" data-href="../office/warehouse/requests.html"></option><option value="Накладные ТМЦ" data-href="../office/warehouse/invoices.html"></option><option value="Поставки ТМЦ" data-href="../office/warehouse/orders.html"></option><option value="Перемещение ТМЦ" data-href="../office/warehouse/movements.html"></option><option value="Списание ТМЦ" data-href="../office/warehouse/write-offs.html"></option><option value="Оприходование ТМЦ" data-href="../office/warehouse/postings.html"></option><option value="Прайс-листы" data-href="../office/warehouse/price-lists.html"></option><option value="Динамика реализации" data-href="../office/analytics.html"></option><option value="Отчёты" data-href="../office/reports.html"></option><option value="Копии ЛК" data-href="../pa/copies.html"></option><option value="Организации" data-href="../admin/organizations.html"></option><option value="Договоры" data-href="../admin/contracts.html"></option><option value="Пользователи" data-href="../admin/users.html"></option><option value="Эмитенты" data-href="../admin/issuers.html"></option><option value="Внешние ТО" data-href="../admin/services.html"></option><option value="Лицензии" data-href="../admin/licenses.html"></option><option value="Справочник сервисов" data-href="../admin/catalogues.html"></option><option value="Выпуск обновления" data-href="../admin/version-release.html"></option><option value="Загрузка обновления" data-href="../admin/upload-release.html"></option><option value="Обновление приложения" data-href="../admin/app-update.html"></option><option value="Журнал изменений" data-href="../admin/change-log.html"></option><option value="Интеграции и API" data-href="../admin/integrations.html"></option><option value="Создание новости" data-href="../admin/create-news.html"></option><option value="Конфигурация" data-href="../admin/config.html"></option><option value="Сайты" data-href="../admin/sites.html"></option><option value="Справочники сайтов" data-href="../admin/site-directories.html"></option><option value="Главная" data-href="../dashboard.html"></option><option value="Профиль пользователя" data-href="../profile.html"></option><option value="Карточка организации" data-href="../admin/organization.html"></option><option value="Спецификация" data-href="../admin/specification.html"></option><option value="Привилегии пользователя" data-href="../admin/permissions.html"></option><option value="Документ" data-href="../office/warehouse/document.html"></option><option value="Страница не найдена" data-href="../404.html"></option></datalist>
     <div style="position:relative">
       <button class="icon-btn" type="button" data-pop="pop-notif" aria-expanded="false" aria-controls="pop-notif" aria-label="Уведомления, 3 новых"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge" aria-hidden="true">3</span></button>
       <div class="pop pop--right notif" id="pop-notif">
@@ -168,7 +216,7 @@
       <div class="pop pop--right" id="pop-user" style="min-width:230px">
         <div class="opts" role="menu" aria-label="Профиль">
           <a class="opt" role="menuitem" href="../profile.html"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Профиль</a>
-          <a class="opt" role="menuitem" href="../ui-kit.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
+          <a class="opt" role="menuitem" href="../guide.html"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Инструкция пользователя</a>
           <div class="opt-sep" role="separator"></div>
           <a class="opt" role="menuitem" href="../index.html"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Выйти</a>
         </div>
@@ -193,6 +241,11 @@
             <button class="seg__btn" type="button" aria-pressed="true" data-days="30">30 дней</button>
             <button class="seg__btn" type="button" aria-pressed="false" data-days="90">90 дней</button>
           </div>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px" title="Произвольный диапазон дат">
+            <input class="in in--mono" type="date" id="an-from" value="2026-09-01" style="width:132px;height:32px;padding:0 8px">
+            <span class="muted">—</span>
+            <input class="in in--mono" type="date" id="an-to" value="2026-09-30" style="width:132px;height:32px;padding:0 8px">
+          </label>
           <div class="seg" role="group" aria-label="Показатель" data-measure>
             <button class="seg__btn" type="button" aria-pressed="true" data-m="litres">Литры</button>
             <button class="seg__btn" type="button" aria-pressed="false" data-m="sum">Рубли</button>
@@ -201,9 +254,77 @@
         </div>
       </div>
       <div class="kpis" id="an-kpis"></div>
-      <section class="panel"><div class="panel__head"><h2 class="panel__title" data-title="main">Реализация по дням</h2></div><div class="panel__body"><div id="ch-line"></div></div></section>
-      <section class="panel"><div class="panel__head"><h2 class="panel__title">По дням</h2></div>
-        <div class="dt__scroll" style="max-height:480px"><table class="table" id="an-days"><caption class="sr-only">Реализация по дням</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
+      <div class="dyn">
+        <aside class="panel dyn__tree" aria-label="Список ТО">
+          <div class="panel__head"><h2 class="panel__title">Список ТО</h2><span class="dyn-tree__count mono muted" data-dyn-count></span></div>
+          <div class="panel__body dyn-tree__in">
+            <div class="in-wrap">
+              <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+              <input class="in" type="search" data-dyn-search placeholder="Поиск по наименованию ТО..." aria-label="Поиск по наименованию ТО">
+            </div>
+            <div class="dyn-tree__list" data-dyn-tree></div>
+            <div class="dyn-tree__foot">
+              <button class="btn btn--ghost btn--xs" type="button" data-dyn-all>Отменить выбор</button>
+              <button class="btn btn--primary btn--xs" type="button" data-show disabled>Показать</button>
+            </div>
+          </div>
+        </aside>
+        <div class="dyn__main">
+          <section class="panel">
+            <div class="panel__head">
+              <h2 class="panel__title" data-title="main">Реализация по дням</h2>
+              <div class="panel__tools">
+                <button class="icon-btn" type="button" data-totals-toggle aria-expanded="true" aria-label="Свернуть итоги"><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg></button>
+              </div>
+            </div>
+            <div class="dyn__filters">
+              <button class="icon-btn" type="button" data-filters-toggle aria-expanded="true" aria-controls="dyn-filters-body" aria-label="Свернуть фильтры отображения"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+              <label class="dyn-fld dyn-fld--switch" data-split-fuel-row hidden><span class="cb"><input type="checkbox" data-split-fuel><span class="cb__box"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="cb__tick" d="M2.5 6.2l2.3 2.3L9.5 3.5"/><path class="cb__dash" d="M3 6h6"/></svg></span></span><span>Разбивать по типу топлива</span></label>
+            </div>
+            <div class="dyn__filters" id="dyn-filters-body" data-filters-body>
+              <div class="dyn-fld"><span id="dyn-lbl-split">Линии графика</span>
+                <div class="seg seg--sm" role="group" aria-labelledby="dyn-lbl-split" data-split>
+                  <button class="seg__btn" type="button" aria-pressed="true" data-g="fuel">По товарам</button>
+                  <button class="seg__btn" type="button" aria-pressed="false" data-g="payment">По типам оплаты</button>
+                </div>
+              </div>
+              <div class="dyn-fld" data-grouping-fld hidden><span id="dyn-lbl-grp">Группировка</span>
+                <div class="seg seg--sm" role="group" aria-labelledby="dyn-lbl-grp" data-grouping>
+                  <button class="seg__btn" type="button" aria-pressed="false" data-g="day">По дням</button>
+                  <button class="seg__btn" type="button" aria-pressed="true" data-g="month">По месяцам</button>
+                </div>
+              </div>
+              <div class="dyn-fld"><span id="dyn-lbl-multi">Тип оплаты</span>
+                <div class="multidown">
+                  <button class="sel__btn" type="button" data-multi-btn aria-expanded="false" aria-haspopup="true" aria-labelledby="dyn-lbl-multi"><span class="sel__value" data-multi-label>Не выбрано</span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <div class="pop" data-multi-pop><div class="opts" role="listbox" aria-multiselectable="true" aria-label="Фильтр линий" data-multi-list></div></div>
+                </div>
+              </div>
+              <div class="dyn-fld"><label for="an-collections">Направление инкассации</label>
+                <select class="in" id="an-collections" style="height:32px;min-width:190px">
+                  <option value="all">Все направления</option>
+                  <option value="sber">Инкассация Сбербанк</option>
+                  <option value="self">Самоинкассация АЗС</option>
+                  <option value="term">Эквайринг / Терминал</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel__body">
+              <div class="dyn-legend" data-legend></div>
+              <div id="ch-line"></div>
+              <p class="dyn-empty" data-empty hidden>Нет данных</p>
+            </div>
+          </section>
+          <section class="panel" style="margin-top:16px">
+            <div class="panel__head"><h2 class="panel__title" data-title="days">По дням</h2></div>
+            <div class="dt__scroll" style="max-height:480px"><table class="table" id="an-days"><caption class="sr-only">Реализация по периодам</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+          </section>
+        </div>
+        <aside class="panel dyn__totals" data-totals aria-label="Итоги">
+          <div class="panel__head"><h2 class="panel__title">Итоги</h2></div>
+          <div class="dt__scroll dyn-totals__scroll"><table class="table" data-totals-table><caption class="sr-only">Итоги по линиям графика</caption><thead></thead><tbody></tbody></table></div>
+        </aside>
+      </div>
     </main>
   </div>
 </div>
@@ -211,5 +332,19 @@
 <script src="../js/app.js"></script>
 <script src="../js/charts.js"></script>
 <script src="../js/analytics.js"></script>
+<script>
+  (() => {
+    const f = document.getElementById('an-from'), t = document.getElementById('an-to'), col = document.getElementById('an-collections');
+    const applyDates = () => {
+      if (!f?.value || !t?.value) return;
+      const lbl = document.querySelector('[data-period-label]');
+      if (lbl) lbl.textContent = `${f.value.split('-').reverse().join('.')} – ${t.value.split('-').reverse().join('.')}`;
+      window.SNC?.toast({ type: 'info', title: 'Период обновлён', text: lbl?.textContent || '' });
+    };
+    f?.addEventListener('change', applyDates);
+    t?.addEventListener('change', applyDates);
+    col?.addEventListener('change', () => window.SNC?.toast({ type: 'info', title: 'Фильтр инкассаций применён', text: col.options[col.selectedIndex].text }));
+  })();
+</script>
 </body>
 </html>
