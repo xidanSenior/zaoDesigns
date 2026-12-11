@@ -36,53 +36,107 @@ const SPRITE = read('partials/sprite.html').trimEnd();
 const LOGO = '<svg viewBox="0 0 120 48" aria-hidden="true"><path d="M38 11H22.5A12.5 12.5 0 0 0 10 23.5v1A12.5 12.5 0 0 0 22.5 37H38 M48 11v26 M72 11v26 M48 24h24 M84 11v26 M106 11L86.5 24 106 37" fill="none" stroke="#D32F2F" stroke-width="6" stroke-linecap="square"/></svg>';
 const ico = (id, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
-/* ---------- Карта разделов: страница → продукт, группа, пункт ---------- */
+/* ---------- Карта разделов: страница → продукт, цепочка подразделов, пункт ---------- */
 const INDEX = new Map();
-for (const p of NAV.PRODUCTS) for (const g of p.groups) for (const it of g.items) INDEX.set(it.page, { product: p, group: g, item: it });
-for (const it of NAV.COMMON) INDEX.set(it.page, { product: null, group: null, item: it });
+function indexNodes(product, nodes, trail) {
+  for (const node of nodes) {
+    if (node.children?.length) {
+      indexNodes(product, node.children, [...trail, node]);
+    } else if (node.page) {
+      INDEX.set(node.page, { product, trail, item: node });
+    }
+  }
+}
+for (const p of NAV.PRODUCTS) indexNodes(p, p.items, []);
+for (const it of NAV.COMMON) INDEX.set(it.page, { product: null, trail: [], item: it });
 // страницы вне меню: крошки и подсветка — от родительского раздела
 for (const it of NAV.EXTRA) {
   const parent = it.parent ? INDEX.get(it.parent) : null;
-  INDEX.set(it.page, { product: parent?.product || null, group: parent?.group || null, item: it, parent: parent?.item || null, extra: true });
+  INDEX.set(it.page, { product: parent?.product || null, trail: parent?.trail || [], item: it, parent: parent?.item || null, extra: true });
 }
 const { REG } = require(path.join(ROOT, 'data/registries.js'));
 const CELLS = require(path.join(ROOT, 'js/cells.js'));
 
 const prefixOf = page => '../'.repeat(page.split('/').length - 1);
 
+const PROBLEMS_COUNT = DEMO.stations.filter(s => s.state !== 1).length;
+const NAV_COUNTS = { 'azs/monitoring.html': PROBLEMS_COUNT };
+function serializeNodes(nodes) {
+  return nodes.map(n => n.children?.length
+    ? { id: n.id, title: n.title, icon: n.icon, children: serializeNodes(n.children) }
+    : { page: n.page, title: n.title, icon: n.icon, ...(NAV_COUNTS[n.page] ? { count: NAV_COUNTS[n.page] } : {}) }
+  );
+}
+const NAV_TREE = NAV.PRODUCTS.map(p => ({ id: p.id, title: p.title, items: serializeNodes(p.items) }));
+
 /* ---------- Сайдбар ---------- */
 function sidebar(page, productId) {
   const p = prefixOf(page);
-  const product = NAV.PRODUCTS.find(x => x.id === productId) || NAV.PRODUCTS[0];
-  const parentPage = INDEX.get(page)?.parent?.page;
-  const link = (it, extra = '') => {
-    // родитель карточки подсвечивается как «вы внутри этого раздела»
-    const cur = it.page === page ? ' aria-current="page"' : it.page === parentPage ? ' aria-current="true"' : '';
-    return `<a class="sb__link" href="${p}${it.page}"${cur}>${ico(it.icon)}<span class="sb__label">${esc(it.title)}</span>${extra}</a>`;
+  const hit = INDEX.get(page);
+  const product = productId ? NAV.PRODUCTS.find(x => x.id === productId) || null : null;
+  const activeTrail = product && hit?.product?.id === product.id ? hit.trail : [];
+  const activeIds = activeTrail.map(b => b.id);
+  const parentPage = hit?.parent?.page || null;
+
+  const firstLeaf = node => {
+    if (node.page) return node.page;
+    for (const ch of node.children || []) {
+      const hitPage = firstLeaf(ch);
+      if (hitPage) return hitPage;
+    }
+    return '';
   };
-  const problems = DEMO.stations.filter(s => s.state !== 1).length;
-  const counts = { 'azs/monitoring.html': `<span class="sb__count">${problems}</span>` };
-  return `<aside class="sb" id="sidebar" aria-label="Разделы">
+
+  const renderNode = (node, depth, activeBranchId) => {
+    if (node.children?.length) {
+      const open = node.id === activeBranchId;
+      return `<a class="sb__link sb__branch" href="${p}${firstLeaf(node)}" data-sb-branch="${esc(node.id)}" data-sb-depth="${depth}" aria-expanded="${open}"${open ? ' aria-current="true"' : ''}>${ico(node.icon)}<span class="sb__label">${esc(node.title)}</span>${ico('i-chevron-right', 'ico sb__chev')}</a>`;
+    }
+    const cur = node.page === page ? ' aria-current="page"' : node.page === parentPage ? ' aria-current="true"' : '';
+    const count = NAV_COUNTS[node.page] ? `<span class="sb__count">${NAV_COUNTS[node.page]}</span>` : '';
+    return `<a class="sb__link" href="${p}${node.page}" data-sb-page="${esc(node.page)}"${cur}>${ico(node.icon)}<span class="sb__label">${esc(node.title)}</span>${count}</a>`;
+  };
+
+  const levels = [];
+  if (product) {
+    levels.push({ title: product.title, items: product.items, depth: 0, activeBranchId: activeIds[0] || null, child: false });
+    activeTrail.forEach((branch, i) => {
+      levels.push({ title: branch.title, items: branch.children, depth: i + 1, activeBranchId: activeIds[i + 1] || null, child: true });
+    });
+  }
+
+  const levelsHtml = levels.map(lv => `    <div class="sb__level${lv.child ? ' sb__level--child' : ''}" data-sb-level="${lv.depth}">
+      <span class="sb__title">${esc(lv.title)}</span>
+      <div class="sb__group">
+${lv.items.map(n => `        ${renderNode(n, lv.depth, lv.activeBranchId)}`).join('\n')}
+      </div>
+    </div>`).join('\n');
+
+  const navData = JSON.stringify({ page, parentPage, products: NAV_TREE }).replace(/</g, '\\u003c');
+  const homeCur = page === 'dashboard.html' ? ' aria-current="page"' : '';
+
+  return `<aside class="sb" id="sidebar" aria-label="Разделы" data-prefix="${p}">
   <a class="sb__brand" href="${p}dashboard.html" aria-label="Управление продуктами СНК — главная">
     ${LOGO}
     <b class="sb__label">Управление<br>продуктами</b>
   </a>
+  <div class="sb__home">
+    <a class="sb__link" href="${p}dashboard.html"${homeCur}>${ico('i-home')}<span class="sb__label">Главная</span></a>
+  </div>
   <nav class="sb__products" aria-label="Продукт">
-${NAV.PRODUCTS.map(x => `    <a class="sb__product" href="${p}${x.home}"${x.id === product.id ? ' aria-current="true"' : ''}><span class="sb__code" aria-hidden="true">${x.code}</span><span class="sb__label">${esc(x.title)}</span></a>`).join('\n')}
+${NAV.PRODUCTS.map(x => {
+    const cur = product && x.id === product.id;
+    return `    <a class="sb__product" href="${p}${x.home}" data-sb-product="${x.id}" aria-expanded="${Boolean(cur)}"${cur ? ' aria-current="true"' : ''}><span class="sb__code" aria-hidden="true">${x.code}</span><span class="sb__label">${esc(x.title)}</span></a>`;
+  }).join('\n')}
   </nav>
-  <nav class="sb__nav" aria-label="Разделы ${esc(product.title)}">
-    <div class="sb__group">
-      ${link(NAV.COMMON[0])}
-    </div>
-${product.groups.map(g => `    <div class="sb__group">
-      <span class="sb__title">${esc(g.title)}</span>
-${g.items.map(it => `      ${link(it, counts[it.page] || '')}`).join('\n')}
-    </div>`).join('\n')}
+  <nav class="sb__nav" data-sb-nav aria-label="${product ? `Разделы ${esc(product.title)}` : 'Подразделы'}"${product ? '' : ' hidden'}>
+${levelsHtml}
   </nav>
   <div class="sb__foot">
     <a class="sb__link" href="${p}guide.html">${ico('i-help')}<span class="sb__label">Инструкция</span></a>
     <button class="sb__link sb__collapse" type="button" data-sb-collapse aria-pressed="false">${ico('i-sidebar')}<span class="sb__label">Свернуть меню</span></button>
   </div>
+  <script type="application/json" id="sb-nav-data">${navData}</script>
 </aside>`;
 }
 
@@ -115,7 +169,7 @@ function topbar(page, productId) {
   const crumbs = [];
   if (hit?.product) {
     crumbs.push(`<a href="${p}${hit.product.home}">${esc(hit.product.title)}</a>`);
-    crumbs.push(`<span class="crumbs__group">${esc(hit.group.title)}</span>`);
+    for (const b of hit.trail) crumbs.push(`<span class="crumbs__group">${esc(b.title)}</span>`);
     if (hit.parent) crumbs.push(`<a href="${p}${hit.parent.page}">${esc(hit.parent.title)}</a>`);
   } else if (product && hit?.item.page !== 'dashboard.html') {
     crumbs.push(`<a href="${p}${product.home}">${esc(product.title)}</a>`);
@@ -449,7 +503,8 @@ for (const f of walk(ROOT)) {
   const page = path.relative(ROOT, f).split(path.sep).join('/');
   let html = fs.readFileSync(f, 'utf8');
   const before = html;
-  const productId = (html.match(/<body[^>]*data-product="([^"]+)"/) || [])[1] || INDEX.get(page)?.product?.id || 'azs';
+  const hit = INDEX.get(page);
+  const productId = hit ? (hit.product?.id || null) : ((html.match(/<body[^>]*data-product="([^"]+)"/) || [])[1] || null);
   html = setBlock(html, 'sprite', SPRITE);
   html = setBlock(html, 'sidebar', sidebar(page, productId));
   html = setBlock(html, 'top', topbar(page, productId));

@@ -121,8 +121,9 @@ body.sb-ready .app-shell { transition: grid-template-columns 240ms var(--ease); 
 .sb__brand b { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; }
 .sb__brand small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
-/* Переключатель продукта: три «листа» с условным знаком */
-.sb__products { display: grid; gap: 2px; padding: 12px; border-bottom: 1px solid var(--line); }
+/* Главная и переключатель разделов верхнего уровня */
+.sb__home { padding: 10px 12px 6px; flex-shrink: 0; }
+.sb__products { display: grid; gap: 2px; padding: 6px 12px 12px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
 .sb__product {
   display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px;
   height: 40px; padding: 0 8px; border-radius: var(--r-sm);
@@ -138,24 +139,33 @@ body.sb-ready .app-shell { transition: grid-template-columns 240ms var(--ease); 
 }
 .sb__product[aria-current="true"] .sb__code { border-color: var(--accent); color: var(--accent); }
 
-.sb__nav { flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; scrollbar-width: thin; }
+.sb__nav { flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; scrollbar-width: thin; }
+.sb__nav[hidden] { display: none; }
+.sb__level { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.sb__level--child {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
 .sb__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; min-width: 0; }
-.sb__title { padding: 4px 10px 6px; font: 400 11px var(--font-mono); color: var(--text-muted); white-space: nowrap; }
+.sb__title { padding: 4px 10px 4px; font: 400 11px var(--font-mono); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sb__link {
-  position: relative; display: flex; align-items: center; gap: 12px;
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%;
   min-width: 0; height: 36px; padding: 0 10px; border-radius: var(--r-sm);
-  color: var(--text-muted); font-weight: 600; white-space: nowrap;
+  color: var(--text-muted); font-weight: 600; white-space: nowrap; text-align: left;
   transition: background-color var(--t-ui) ease, color var(--t-ui) ease;
 }
-.sb__link .ico { width: 20px; height: 20px; }
+.sb__link .ico { width: 20px; height: 20px; flex-shrink: 0; }
 .sb__link:hover { background: var(--bg-soft); color: var(--text); }
-.sb__link[aria-current="page"] { background: var(--surface); color: var(--text); }
+.sb__link[aria-current="page"],
+.sb__link[aria-current="true"] { background: var(--surface); color: var(--text); }
 .sb__link[aria-current="page"]::before {
   content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2px;
   background: var(--accent); border-radius: 0 2px 2px 0;
 }
+.sb__branch .sb__chev { margin-left: auto; width: 14px; height: 14px; color: var(--text-muted); transition: transform var(--t-ui) ease, color var(--t-ui) ease; }
+.sb__branch[aria-expanded="true"] .sb__chev { transform: rotate(90deg); color: var(--accent); }
 .sb__count { margin-left: auto; font: 400 11px var(--font-mono); color: var(--text-muted); }
-.sb__foot { border-top: 1px solid var(--line); padding: 8px 12px; display: grid; gap: 2px; }
+.sb__foot { margin-top: auto; border-top: 1px solid var(--line); padding: 8px 12px; display: grid; gap: 2px; flex-shrink: 0; }
 .sb__label { transition: opacity 160ms ease; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Свёрнутый сайдбар: знаки крупнее и по центру рейла, подписи — во всплывающих подсказках */
@@ -163,8 +173,10 @@ body.sb-ready .app-shell { transition: grid-template-columns 240ms var(--ease); 
 .is-collapsed .sb__brand b,
 .is-collapsed .sb__label,
 .is-collapsed .sb__count,
+.is-collapsed .sb__chev,
 .is-collapsed .sb__product > :not(.sb__code) { display: none; }
-.is-collapsed .sb__title { height: 1px; padding: 0; margin: 6px 10px; background: var(--line); overflow: hidden; color: transparent; }
+.is-collapsed .sb__title { height: 1px; padding: 0; margin: 6px 10px; background: var(--line); border: 0; overflow: hidden; color: transparent; }
+.is-collapsed .sb__level--child { padding-top: 8px; }
 .is-collapsed .sb__link { justify-content: center; padding: 0; }
 .is-collapsed .sb__link .ico { width: 22px; height: 22px; }
 .is-collapsed .sb__product { grid-template-columns: 1fr; justify-items: center; padding: 0; }
@@ -1321,8 +1333,10 @@ a.kpi { color: inherit; }
 .pos__label small { display: block; font-size: 12px; color: var(--text-muted); }
 
 /* ---------- Профиль ---------- */
-.profile-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.profile-grid .actionbar { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.profile-grid > .panel { display: flex; flex-direction: column; }
+.profile-grid > .panel > .panel__body { flex: 1; align-content: start; }
+.profile-grid .actionbar { margin: auto 0 0; border-radius: 0 0 var(--r-lg) var(--r-lg); }
 .rules { display: grid; gap: 4px; font-size: 13px; color: var(--text-muted); }
 .rules li { display: flex; align-items: center; gap: 8px; }
 .rules li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--blueprint); transition: background-color var(--t-ui) ease, border-color var(--t-ui) ease; }

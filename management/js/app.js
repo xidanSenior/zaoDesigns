@@ -63,10 +63,110 @@
       });
     });
     // в свёрнутом виде подпись пункта — во всплывающей подсказке
-    $$('.sb__link, .sb__product', sb).forEach(a => {
-      const label = a.querySelector('.sb__label');
-      if (label && !a.hasAttribute('data-tip')) a.dataset.tipCollapsed = label.textContent.trim();
-    });
+    const syncCollapsedTips = (root = sb) => {
+      $$('.sb__link, .sb__product', root).forEach(a => {
+        const label = a.querySelector('.sb__label');
+        if (label && !a.hasAttribute('data-tip')) a.dataset.tipCollapsed = label.textContent.trim();
+      });
+    };
+    syncCollapsedTips();
+
+    /* ---------- Поуровневая навигация в сайдбаре ----------
+       Клик по разделу/подразделу с детьми показывает только следующий уровень ниже,
+       сбрасывая более глубокие блоки предыдущей ветки. Клик по конечному пункту ведёт на страницу. */
+    const navDataEl = $('#sb-nav-data', sb);
+    const navEl = $('[data-sb-nav]', sb);
+    if (navDataEl && navEl) {
+      let navData = null;
+      try { navData = JSON.parse(navDataEl.textContent); } catch (e) { /* некорректный JSON */ }
+      if (navData?.products) {
+        const prefix = sb.dataset.prefix || '';
+        const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const findChain = (nodes, target, trail = []) => {
+          for (const n of nodes) {
+            if (n.children?.length) {
+              const hit = findChain(n.children, target, [...trail, n.id]);
+              if (hit) return hit;
+            } else if (n.page === target) {
+              return trail;
+            }
+          }
+          return null;
+        };
+        const targetPage = navData.parentPage || navData.page;
+        let activeProductId = null;
+        let expandedIds = [];
+        for (const prod of navData.products) {
+          const hit = findChain(prod.items, targetPage);
+          if (hit) { activeProductId = prod.id; expandedIds = hit; break; }
+        }
+
+        const firstLeaf = node => {
+          if (node.page) return node.page;
+          for (const ch of node.children || []) {
+            const hitPage = firstLeaf(ch);
+            if (hitPage) return hitPage;
+          }
+          return '';
+        };
+
+        const renderNode = (node, depth, activeBranchId) => {
+          if (node.children?.length) {
+            const isOpen = node.id === activeBranchId;
+            return `<a class="sb__link sb__branch" href="${prefix}${firstLeaf(node)}" data-sb-branch="${escHtml(node.id)}" data-sb-depth="${depth}" aria-expanded="${isOpen}"${isOpen ? ' aria-current="true"' : ''}>${ico(node.icon)}<span class="sb__label">${escHtml(node.title)}</span><svg class="ico sb__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>`;
+          }
+          const cur = node.page === navData.page ? ' aria-current="page"' : node.page === navData.parentPage ? ' aria-current="true"' : '';
+          const count = node.count ? `<span class="sb__count">${node.count}</span>` : '';
+          return `<a class="sb__link" href="${prefix}${node.page}" data-sb-page="${escHtml(node.page)}"${cur}>${ico(node.icon)}<span class="sb__label">${escHtml(node.title)}</span>${count}</a>`;
+        };
+
+        const renderLevels = () => {
+          $$('[data-sb-product]', sb).forEach(el => {
+            const isCur = el.dataset.sbProduct === activeProductId;
+            el.setAttribute('aria-expanded', String(isCur));
+            if (isCur) el.setAttribute('aria-current', 'true');
+            else el.removeAttribute('aria-current');
+          });
+          const product = navData.products.find(p => p.id === activeProductId);
+          if (!product) {
+            navEl.hidden = true;
+            navEl.innerHTML = '';
+            return;
+          }
+          const levels = [{ title: product.title, items: product.items, depth: 0, activeBranchId: expandedIds[0] || null, child: false }];
+          let curItems = product.items;
+          const validIds = [];
+          for (let depth = 0; depth < expandedIds.length; depth++) {
+            const branch = curItems.find(n => n.id === expandedIds[depth] && n.children?.length);
+            if (!branch) break;
+            validIds.push(branch.id);
+            levels.push({ title: branch.title, items: branch.children, depth: depth + 1, activeBranchId: expandedIds[depth + 1] || null, child: true });
+            curItems = branch.children;
+          }
+          expandedIds = validIds;
+          navEl.setAttribute('aria-label', `Разделы ${product.title}`);
+          navEl.hidden = false;
+          navEl.innerHTML = levels.map(lv => `
+            <div class="sb__level${lv.child ? ' sb__level--child' : ''}" data-sb-level="${lv.depth}">
+              <span class="sb__title">${escHtml(lv.title)}</span>
+              <div class="sb__group">${lv.items.map(n => renderNode(n, lv.depth, lv.activeBranchId)).join('')}</div>
+            </div>`).join('');
+          syncCollapsedTips(navEl);
+        };
+
+        sb.addEventListener('click', e => {
+          const prodBtn = e.target.closest('[data-sb-product]');
+          if (prodBtn) {
+            if (prodBtn.getAttribute('aria-disabled') === 'true') return;
+            e.preventDefault();
+            activeProductId = prodBtn.dataset.sbProduct;
+            expandedIds = [];
+            renderLevels();
+            navEl.scrollTop = 0;
+          }
+        });
+      }
+    }
 
     let scrim = $('.sb-scrim');
     if (!scrim) { scrim = document.createElement('div'); scrim.className = 'sb-scrim'; document.body.append(scrim); }
